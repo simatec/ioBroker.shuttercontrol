@@ -251,6 +251,9 @@ beim Punkt **Art der Steuerung für schließen (bzw. öffnen) des Rollladens**, 
 
 **Objekt-ID des Helligkeitssensors** *Der Verweis auf den Helligkeitssensor, z.B. von einer Wetterstation oder von einem Bewegungsmelder im Außenbereich oder separaten Helligkeitssensor*
 
+> :point_right: Der Helligkeitssensor öffnet nur Rollläden, die für die Nacht geschlossen sind (von der Automatik geschlossen oder morgens noch zu).
+> Tagsüber fährt er den Rollladen nicht erneut. Sonnenschutz, Hitzeschutz und von Hand eingestellte Positionen bleiben erhalten.
+
 
 _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
 
