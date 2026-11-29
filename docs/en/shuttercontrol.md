@@ -366,9 +366,9 @@ _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
 
 ![main1](img/main1.png)
 
->:point_right: The example actuator *shutter example* is automatically created, please delete it via the waste bin (5).
+>:point_right: The example actuator *shutter example* is automatically created, please delete it via the waste bin (6).
 
-Now add your own shutter actuators by clicking on the (+) (1). The ID selection opens and 
+Now add your own shutter actuators with the button **Add shutter** (1). The ID selection opens; 
 select the data point LEVEL that represents the position of the desired roller shutter. 
 
 ![ID_Selector_DP_Levelg](img/ID_Selector_DP_Level.png)
@@ -376,27 +376,24 @@ select the data point LEVEL that represents the position of the desired roller s
 
 Structure of the table:
 
-![tab](img/main1.png)
+* **No.:** *consecutive number of the listed shutters*
 
-
-* **No:** *consecutive number of the listed shutters*.
-
-* **Active:** *Checkbox for activating/deactivating the control of the corresponding roller shutter*.
+* **active:** *Checkbox for activating/deactivating the control of the corresponding roller shutter*
 
 * **Name:** *Name of the actuator is automatically read in from the objects when the ID is selected
-and can then be changed according to your own wishes.
+and can then be changed according to your own wishes.*
 
-* **Object ID shutter:** *Unique ID of the data point to be controlled in the objects*.
+* **Object ID shutter:** *Unique ID of the data point to be controlled in the objects. The list icon (2) opens the ID selection to choose another data point.*
 
-* **(+)** *Change a selected roller shutter actuator* * **Pencil** * *Modify a selected roller shutter actuator
+* **Type of control for opening / closing the shutter:** *Shows the control selected in the [Main shutter settings](#main-shutter-settings).*
 
-* **Pencil** *Open individual configuration of the respective roller shutter*.
+* **Pencil (3):** *Open the individual configuration of the respective roller shutter*
 
-* **Double sheet:** *Copy roller shutter* 
+* **Double sheet (4):** *Copy roller shutter* 
 
-* **Arrows:** *Determine the order in which the roller shutters move with the same settings.
+* **Arrows (5):** *Determine the order in which the roller shutters move with the same settings.*
 
-* Trashcan:* *Deletes the shutter actuator with all configured data.  
+* **Trash can (6):** *Delete the shutter actuator with all configured data (after a confirmation)*  
 
 
 
@@ -722,12 +719,18 @@ It is used to operate and monitor Shuttercontrol during operation. The tab has t
 * **Shutter mode control:** Buttons to open, close or move into sun protection all roller shutters or one area, and to switch on the automatic mode for all roller shutters. If the instance is not running, this is shown here.
 * **Control unit settings:** Switches for the automatic mode of the living, sleeping and children's area and for holiday and school holidays.
 
+![tabControl](img/tabControl.png)
+
 **Shutter control**  
 List of all roller shutters with the current status (translated and colour-coded, e.g. open, closed, sun protection, rain alarm), 
 the switches for automatic opening, automatic closing and automatic sun protection and a slider for the shutter level. 
 On narrow screens (e.g. smartphone) one card per roller shutter is shown instead of a table.
 
-The menu in the top right corner opens the adapter configuration and this documentation.
+![tabShutters](img/tabShutters.png)
+
+<img src="img/tabMobile.png" alt="tabMobile" width="390">
+
+The help button and the menu in the top right corner open this documentation and the adapter configuration.
 
 >:point_right: The buttons and switches set the data points under [shuttercontrol.0.control](#shuttercontrol0control) and [shuttercontrol.0.shutters](#shuttercontrol0shutters).
 

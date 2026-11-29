@@ -369,9 +369,9 @@ _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
 
 ![main1](img/main1.png)
 
->:point_right: Der Beispiel Aktor *shutter example* wird automatisch angelegt, diesen bitte über den Abfalleimer (5) löschen.
+>:point_right: Der Beispiel Aktor *shutter example* wird automatisch angelegt, diesen bitte über den Abfalleimer (6) löschen.
 
-Durch Anklicken des (+) (1) nun die eigenen Rollladen Aktoren hinzufügen. Es öffnet sich die ID Auswahl und 
+Über den Button **Rollladen hinzufügen** (1) nun die eigenen Rollladen Aktoren hinzufügen. Es öffnet sich die ID Auswahl und 
 hier den Datenpunkt LEVEL, der die Position des gewünschten Rollladens wiedergibt, auswählen. 
 
 ![ID_Selector_DP_Levelg](img/ID_Selector_DP_Level.png)
@@ -379,27 +379,24 @@ hier den Datenpunkt LEVEL, der die Position des gewünschten Rollladens wiedergi
 
 Aufbau der Tabelle:
 
-![tab](img/main1.png)
+* **Nr.:**  *fortlaufende Nummer der gelisteten Rollläden*
 
-
-* **Nr:**  *fortlaufende Nummer der gelisteten Rollläden*
-
-* **Aktiv:** *Checkbox zur Aktivierung/Deaktivierung der Steuerung des entsprechenden Rollladens*
+* **aktiv:** *Checkbox zur Aktivierung/Deaktivierung der Steuerung des entsprechenden Rollladens*
 
 * **Name:** *Name des Aktors wird bei der Auswahl der ID automatisch aus den Objekten eingelesen
 und kann danach nach eigenen Wünschen abgeändert werden.*
 
-* **Objekt-ID Rollladen:** *Eindeutige ID des zu steuernden Datenpunkts in den Objekten*
+* **Objekt-ID Rollladen:** *Eindeutige ID des zu steuernden Datenpunkts in den Objekten. Über das Listen-Symbol (2) wird die ID Auswahl geöffnet, um einen anderen Datenpunkt zu wählen.*
 
-* **(+)** *Ändern eine ausgewählten Rollladen Aktors*
+* **Art der Steuerung für öffnen / schließen des Rollladens:** *Zeigt die in den [Haupteinstellungen Rollladen](#haupteinstellungen-rollladen) gewählte Steuerung an.*
 
-* **Bleistift** *individuelle Konfiguration des jeweiligen Rollladens öffnen*
+* **Bleistift (3):** *individuelle Konfiguration des jeweiligen Rollladens öffnen*
 
-* **Doppelblatt:** *Rollladen kopieren* 
+* **Doppelblatt (4):** *Rollladen kopieren* 
 
-* **Pfeile:** *Festlegung der Reihenfolge in der die Rollläden mit gleichen Einstellungen fahren.*
+* **Pfeile (5):** *Festlegung der Reihenfolge in der die Rollläden mit gleichen Einstellungen fahren.*
 
-* **Mülleimer:** *Löschen des Rollladen Aktors mit allen konfigurierten Daten*  
+* **Mülleimer (6):** *Löschen des Rollladen Aktors mit allen konfigurierten Daten (nach einer Sicherheitsabfrage)*  
 
 
 
@@ -725,12 +722,18 @@ Dort kann Shuttercontrol im laufenden Betrieb bedient und überwacht werden. Der
 * **Rollläden steuern:** Buttons zum Öffnen, Schließen und für den Sonnenschutz aller Rollläden oder eines Bereichs sowie zum Einschalten des Automatikmodus für alle Rollläden. Läuft die Instanz nicht, wird dies hier angezeigt.
 * **Einstellungen der Rollladensteuerung:** Schalter für die Automatik von Wohn-, Schlaf- und Kinderbereich sowie für Urlaub und Schulferien.
 
+![tabControl](img/tabControl.png)
+
 **Rollladensteuerung**  
 Liste aller Rollläden mit dem aktuellen Status (übersetzt und farbig hervorgehoben, z.B. Geöffnet, Geschlossen, Sonnenschutz, Regenalarm), 
 den Schaltern für automatisches Öffnen, automatisches Schließen und automatischen Sonnenschutz sowie einem Schieberegler für die Rollladenhöhe. 
 Auf schmalen Bildschirmen (z.B. Smartphone) wird für jeden Rollladen eine eigene Karte statt einer Tabelle angezeigt.
 
-Über das Menü oben rechts können die Adapter-Konfiguration und diese Dokumentation geöffnet werden.
+![tabShutters](img/tabShutters.png)
+
+<img src="img/tabMobile.png" alt="tabMobile" width="390">
+
+Über das Fragezeichen und das Menü oben rechts können diese Dokumentation und die Adapter-Konfiguration geöffnet werden.
 
 >:point_right: Die Buttons und Schalter setzen die Datenpunkte unter [shuttercontrol.0.control](#shuttercontrol0control) und [shuttercontrol.0.shutters](#shuttercontrol0shutters).
 
