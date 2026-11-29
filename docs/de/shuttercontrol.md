@@ -27,7 +27,7 @@
 
 ## Grundlegendes
 
->:grey_exclamation: Die Anleitung ist gültig ab Version stable 1.6.2 :grey_exclamation:
+>:grey_exclamation: Die Anleitung ist gültig ab Version 3.0.1 :grey_exclamation:
 
 Shuttercontrol ist ein Adapter für eine sehr umfangreiche Steuerung von Rollläden,
 Jalousien oder Markisen und umfasst sowohl die automatische Beschattung als auch
@@ -228,6 +228,8 @@ _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
 **Objekt-ID für das setzen des Urlaubs:**  *Diese Objekt-ID setzt den internen Zustand "Holiday".*  
 Hier kann z.Bsp. ein Datenpunkt aus dem iCal-Adapter verwenden werden, der im Urlaubsfall den Wert ```true``` liefert und damit die Rollläden zu den Wochenendzeiten fahren lässt.
 
+>:point_right: Es muss die vollständige Objekt-ID des Datenpunkts angegeben werden (z.B. ```0_userdata.0.Urlaub```). Eine unvollständige ID wird nicht erkannt.
+
 
 _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
 
@@ -350,6 +352,12 @@ Beim deaktivieren der einzelnen Alarme wird aber auf folgende Priorität geachte
 
 Der Frost Alarm wirkt sich nur dann direkt aus, wenn die aktivierten Rollos bereits geschlossen sind (Gefahr von Festfrieren des Rollos). Wenn der Frostalarm bei noch offenem Rollladen ausgelöst wird, fährt der Rollladen beim Schliessen automatisch nur auf die für Frostalarm eingestelle Höhe. 
 
+>:point_right: **Rückkehr nach dem Alarm:**  
+> Beim Auslösen eines Alarms merkt sich Shuttercontrol die Position, auf der der Rollladen ohne Alarm stehen würde. Endet der Alarm und ist kein anderer Alarm aktiv, fährt der Rollladen auf diese Position zurück.  
+> * Ein Alarm wird nur ausgewertet, wenn sich der Wert des Alarm-Datenpunkts **tatsächlich ändert**. Wird der Datenpunkt nur mit dem gleichen Wert aktualisiert (z.B. erneut ```false``` geschrieben), passiert nichts.  
+> * Wurde vor dem Alarm keine Position gemerkt (z.B. weil der Rollladen während eines aktiven Alarms hinzugefügt wurde), bleibt der Rollladen am Alarmende stehen.  
+> * Die Position der abendlichen Fahrt wird nur gemerkt, wenn der Rollladen wirklich herunterfährt oder nur wegen eines aktiven Alarms nicht fährt. Wird die Fahrt ausgelassen (z.B. durch ```Rollladen im Sommer nicht schließen``` oder ausgeschaltetes automatisches Schließen), wird keine neue Position gemerkt. Der Rollladen schließt dann nach dem Alarm nicht.
+
 
 _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
 
@@ -419,7 +427,7 @@ Auswahlmöglichkeiten:
 ```Objekt-ID zum aktivieren/deaktivieren des Auto-Wohnbereichs``` geachtet. Steht
 dieser auf false wird der Rollladen **nicht** automatisch gefahren.*
 
-* **Schlafbereich:**  *Der Rollladen fährt zu den Zeiten wie in *Einstellungen für den Schlafbereich* konfiguriert.`*
+* **Schlafbereich:**  *Der Rollladen fährt zu den Zeiten wie in *Einstellungen für den Schlafbereich* konfiguriert.*
 
 * **Schlafbereich (Automatik):** *Der Rollladen fährt zu den Zeiten wie in *Einstellungen für den Schlafbereich* konfiguriert
 **und** zusätzlich wird auf den unter Extra-Einstellungen festgelegten Trigger
@@ -440,7 +448,7 @@ Steht dieser auf false wird der Rollladen **nicht** automatisch gefahren.*
 * **Golden Hour:** *Der Rollläden fährt zur Golden Hour, die je nach Breitengrad und Jahreszeit ca. 1 Stunde
 vor Sonnenuntergang bzw. nach Sonnenaufgang ist.*
 
-* **Helligkeitssensor:** *Der Rollladen fährt auschließlich nach dem Helligkeitssensor, der unter [Einstellungen Helligkeitssensor](#einstellungen-helligkeitssensor) eingestellt wird.*
+* **Helligkeitssensor:** *Der Rollladen fährt ausschließlich nach dem Helligkeitssensor, der unter [Einstellungen Helligkeitssensor](#einstellungen-helligkeitssensor) eingestellt wird.*
 
 * **nur manueller Betrieb:** *Der Rollladen kann nur manuell in die ausgewählte Richtung bewegt werden.
 :point_right: Über die Buttons unter ```shuttercontrol.0.control``` ist keine Bewegung möglich.  
@@ -667,9 +675,15 @@ Damit wird verhindert, dass der Rollladen mehrfach pro Tag hoch und runter fähr
 Sehr praktisch im Jalousie-Betrieb, wenn die Höhe unten gehalten wird (Option angehakt),
 und lediglich die Lamellen auf und zu fahren.
 
-**Verzögerung für die Unterschreitung der Helligkeit bis die Beschattung beendet wird (Minuten)**
-Hier wird die Zeit eingestellt, wo bei einer Verdunkelung und Unterschreitung der eingestellten Hellingkeit, eine Verzögerung stattfinden soll.
-Der Standardwert ist 0 und kann bei Bedarf angepasst werden. Diese Option funktioniert nur in Verbindung mit einem Helligkeitssensor
+**Verzögerung für die Unterschreitung der Helligkeit bis die Beschattung beendet wird (Minuten)**  
+Hier wird die Zeit eingestellt, wo bei einer Verdunkelung und Unterschreitung der eingestellten Helligkeit, eine Verzögerung stattfinden soll.
+Der Standardwert ist 0 und kann bei Bedarf angepasst werden. Diese Option funktioniert nur in Verbindung mit einem Helligkeitssensor.
+
+Die Verzögerung startet, sobald der Wert des Lichtsensors unter den unteren Schwellwert (Sollwert abzüglich Hysterese) fällt. 
+Wird es wieder heller (Wert über dem Sollwert), bevor der Sonnenschutz beendet wurde, wird die Verzögerung abgebrochen - auch wenn sie bereits abgelaufen war. 
+Beim nächsten Unterschreiten startet die Verzögerung dann neu.
+
+>:point_right: Nach Ablauf der Verzögerung fährt der Rollladen beim nächsten Prüflauf des Sonnenschutzes hoch. Dieser wird durch einen geänderten Wert eines der Sensoren des Rollladens oder durch die Berechnung des Sonnenstands (alle 5 Minuten) ausgelöst. Das Hochfahren kann sich deshalb um bis zu ca. 5 Minuten gegenüber der eingestellten Verzögerung verschieben.
 
 **Wärmeschutz**  
 Diese Option ermöglicht das vollständige Schließen des Rollladen bei Hitze.
@@ -700,6 +714,32 @@ _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
 
 
 ---
+
+## Admin-Tab Rollläden
+
+Zusätzlich zur Konfiguration stellt der Adapter in der Admin-Oberfläche den Tab **Rollläden** bereit. 
+Dort kann Shuttercontrol im laufenden Betrieb bedient und überwacht werden. Der Tab hat zwei Reiter:
+
+**Steuerung und Informationen**
+* **Informations- und Rollladenzeiten:** Kacheln mit Azimut und Elevation, Sonnenauf- und -untergang, Beginn und Ende der Golden Hour sowie den Öffnungs- und Schließzeiten von Wohn-, Schlaf- und Kinderbereich.
+* **Rollläden steuern:** Buttons zum Öffnen, Schließen und für den Sonnenschutz aller Rollläden oder eines Bereichs sowie zum Einschalten des Automatikmodus für alle Rollläden. Läuft die Instanz nicht, wird dies hier angezeigt.
+* **Einstellungen der Rollladensteuerung:** Schalter für die Automatik von Wohn-, Schlaf- und Kinderbereich sowie für Urlaub und Schulferien.
+
+**Rollladensteuerung**  
+Liste aller Rollläden mit dem aktuellen Status (übersetzt und farbig hervorgehoben, z.B. Geöffnet, Geschlossen, Sonnenschutz, Regenalarm), 
+den Schaltern für automatisches Öffnen, automatisches Schließen und automatischen Sonnenschutz sowie einem Schieberegler für die Rollladenhöhe. 
+Auf schmalen Bildschirmen (z.B. Smartphone) wird für jeden Rollladen eine eigene Karte statt einer Tabelle angezeigt.
+
+Über das Menü oben rechts können die Adapter-Konfiguration und diese Dokumentation geöffnet werden.
+
+>:point_right: Die Buttons und Schalter setzen die Datenpunkte unter [shuttercontrol.0.control](#shuttercontrol0control) und [shuttercontrol.0.shutters](#shuttercontrol0shutters).
+
+
+_[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
+
+
+---
+
 
 ## Datenpunkte
 Shuttercontrol legt verschiedene Datenpunkte unter folgenden Ordnern an:
@@ -776,7 +816,7 @@ mit ```true``` ein- und mit ```false```ausgeschaltet.*
 *Button um **alle** Rollläden im Kinderbereich zu öffnen*
 
 * openLiving  
-Button um **alle** Rollläden im Wohnbereich zu öffnen
+*Button um **alle** Rollläden im Wohnbereich zu öffnen*
 
 * openSleep  
 *Button um **alle** Rollläden  im Schlafbereich zu öffnen*
@@ -802,6 +842,10 @@ Beginn bzw. Ende des Zeitraums erhalten - auch über einen Neustart des Adapters
 
 * sunProtectSleep  
 *Button um die Rollläden im Schlafbereich in die Sonnenschutzposition zu fahren*
+
+> :point_right: Die Bereichs-Buttons wählen die Rollläden anhand der [Haupteinstellungen Rollladen](#haupteinstellungen-rollladen) aus: 
+```close...``` und ```sunProtect...``` verwenden den Bereich für das **Schließen**, ```open...``` den Bereich für das **Öffnen**. 
+Rollläden mit dem Bereich "(Automatik)", z.B. **Wohnbereich (Automatik)**, werden dabei ebenfalls berücksichtigt.
 
 
 _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_

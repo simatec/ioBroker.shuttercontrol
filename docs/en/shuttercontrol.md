@@ -26,7 +26,7 @@
 
 ## Basics
 
->:grey_exclamation: The manual is valid from version stable 1.6.2 :grey_exclamation:
+>:grey_exclamation: The manual is valid from version 3.0.1 :grey_exclamation:
 
 Shuttercontrol is an adapter for a very comprehensive control of roller shutters,
 blinds or awnings and includes both the automatic shading and the nightly
@@ -223,8 +223,10 @@ _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
 >:point_right: If necessary, two instances of the public holiday adapter can be created:  
 > one to display all possible public holidays and one with public holidays relevant to working time, which is then accessed by shuttercontrol.
 
-**Object ID for setting the holiday: *This object ID sets the internal state "Holiday".  
-Here, for example, a data point from the iCal adapter can be used that returns the value ``true`` in the case of a holiday and thus allows the shutters to move at the weekend times.
+**Object ID for setting the holiday:** *This object ID sets the internal state "Holiday".*  
+Here, for example, a data point from the iCal adapter can be used that returns the value ```true``` in the case of a holiday and thus allows the shutters to move at the weekend times.
+
+>:point_right: The complete object ID of the data point must be entered (e.g. ```0_userdata.0.holiday```). An incomplete ID is not recognised.
 
 
 _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
@@ -347,6 +349,12 @@ When deactivating the individual alarms, however, the following priority is obse
 
 The frost alarm only has a direct effect if the activated roller blinds are already closed (danger of the roller blind freezing). If the frost alarm is triggered when the roller shutter is still open, the roller shutter automatically only moves to the height set for frost alarm when it is closed. 
 
+>:point_right: **Return after the alarm:**  
+> When an alarm is triggered, Shuttercontrol remembers the position the roller shutter would have without the alarm. When the alarm ends and no other alarm is active, the roller shutter returns to this position.  
+> * An alarm is only evaluated when the value of the alarm data point **really changes**. If the data point is only refreshed with the same value (e.g. ```false``` is written again), nothing happens.  
+> * If no position was saved before the alarm (e.g. because the roller shutter was added while an alarm was active), the roller shutter stays where it is when the alarm ends.  
+> * The position of the evening drive is only saved when the roller shutter is really driven down or is only held back by an active alarm. If the drive is skipped (e.g. by ```Do not close roller shutters in summer``` or automatic closing switched off), no new position is saved. The roller shutter then does not close after the alarm.
+
 
 _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
 
@@ -407,42 +415,42 @@ are selected separately via a pull-down menu.
 > :point_right: These times have already been configured in [Time settings](#time-settings).
 
 Selection options:
-* **Off:** *Do not use timers.
 
-* **Living area:** *The shutter moves at the times as configured in *Living area settings*.
+* **Off:** *Do not use timers.*
 
-* Living area (automatic):** * *The roller shutter moves at the times configured in *Settings for the living area*.
-**and** in addition, the shutter is activated in response to the trigger defined under Extra settings.
-Object ID for activating/deactivating the auto living area''. If
-If this is set to false, the roller shutter will **not** be moved automatically.
+* **Living area:** *The roller shutter moves at the times configured in *Settings for the living area*.*
 
-* The roller shutter is moved at the times configured in *Sleeping area settings*.
+* **Living area (automatic):** *The roller shutter moves at the times configured in *Settings for the living area*
+**and** in addition, the trigger defined under Extra settings
+```Object ID for activating/deactivating the auto living area``` is taken into account. If
+this is set to false, the roller shutter is **not** moved automatically.*
 
-* The roller shutter is moved at the times configured in *Settings for the sleeping area*.
-**and** in addition, the shutter is activated in response to the trigger specified under Extra settings.
-Object ID for activating/deactivating the auto-sleep area''.
-If this is set to false, the roller shutter will **not** be moved automatically.
+* **Sleeping area:** *The roller shutter moves at the times configured in *Settings for the sleeping area*.*
 
-* Children's area: * *The roller shutter is moved at the times configured in *Children's area settings*.
+* **Sleeping area (automatic):** *The roller shutter moves at the times configured in *Settings for the sleeping area*
+**and** in addition, the trigger defined under Extra settings
+```Object ID for activating/deactivating the auto sleeping area``` is taken into account.
+If this is set to false, the roller shutter is **not** moved automatically.*
 
-* Children's area (automatic):* *The roller shutter moves at the times configured in *Settings for the children's area*.
-**and** in addition, the shutter is activated in response to the trigger defined under Extra settings.
-Object ID for activating/deactivating the auto children's area''.
-If this is set to false, the shutter will **not** be moved automatically.
+* **Children's area:** *The roller shutter moves at the times configured in *Settings for the children's area*.*
 
-* Sunset/Sunrise:** * *The shutter moves at sunset or sunrise.
+* **Children's area (automatic):** *The roller shutter moves at the times configured in *Settings for the children's area*
+**and** in addition, the trigger defined under Extra settings
+```Object ID for activating/deactivating the auto children's area``` is taken into account.
+If this is set to false, the roller shutter is **not** moved automatically.*
 
-* Sun elevation:If the elevation falls below the value set here, the roller shutter is closed.
+* **Sunset/Sunrise:** *The roller shutter moves at sunset or sunrise.*
 
-* Golden Hour:** * *The roller shutter closes at Golden Hour, which, depending on latitude and time of year, is approx. 1 hour before sunset or after sunrise.
-before sunset or after sunrise, depending on latitude and time of year.
+* **Sun elevation:** *If the elevation falls below the value set here, the roller shutter is closed.*
 
-* Brightness sensor:** * *The roller shutter only moves according to the brightness sensor, which is set under [Brightness sensor settings](#brightness-sensor-settings).
+* **Golden Hour:** *The roller shutter moves at Golden Hour, which, depending on latitude and time of year, is approx. 1 hour
+before sunset or after sunrise.*
 
-* Manual operation only:** * *The roller shutter can only be moved manually in the selected direction.
-:point_right: No movement is possible via the buttons under ``shuttercontrol.0.control``.  
-point_right: This can be useful for awnings, for example, which should not be opened together with other roller shutters.
-which should not be opened together with other shutters.
+* **Brightness sensor:** *The roller shutter only moves according to the brightness sensor, which is set under [Brightness sensor settings](#brightness-sensor-settings).*
+
+* **Manual operation only:** *The roller shutter can only be moved manually in the selected direction.
+:point_right: No movement is possible via the buttons under ```shuttercontrol.0.control```.  
+:point_right: This can be useful for awnings, for example, which should not be opened together with other roller shutters.*
 
 **Value of the window/door sensor in the closed state:** *Here, the value is defined that the trigger under **Object ID of the window/door contact** (e.g. window or door contact) can have.
 (e.g. window or turn handle contact) at which the automatic roller shutter system is allowed to move indefinitely.
@@ -663,9 +671,15 @@ This prevents the roller shutter from going up and down several times a day.
 Very practical in blind operation when the height is kept down (option checked),
 and just open and close the slats.
 
-**Delay for falling below the brightness until shading is ended (minutes)**
+**Delay for falling below the brightness until shading is ended (minutes)**  
 The time is set here at which a delay should take place if the shade is darkened and the brightness falls below the set level.
-The default value is 0 and can be adjusted if required. This option only works in conjunction with a brightness sensor
+The default value is 0 and can be adjusted if required. This option only works in conjunction with a brightness sensor.
+
+The delay starts as soon as the value of the light sensor falls below the lower threshold (setpoint minus hysteresis). 
+If it gets brighter again (value above the setpoint) before the sun protection has ended, the delay is cancelled - even if it had already expired. 
+The next time it gets darker, the delay starts anew.
+
+>:point_right: After the delay has expired, the roller shutter moves up at the next sun protection check. This check is triggered by a changed value of one of the shutter's sensors or by the calculation of the sun position (every 5 minutes). The shutter may therefore move up up to approx. 5 minutes later than the configured delay.
 
 **Heat protection**
 This option allows the roller shutter to be completely closed in hot weather.
@@ -697,6 +711,32 @@ _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
 
 
 ---
+
+## Admin tab Shutters
+
+In addition to the configuration, the adapter provides the tab **Shutters** in the admin interface. 
+It is used to operate and monitor Shuttercontrol during operation. The tab has two pages:
+
+**Control and information**
+* **Information and journey times:** Tiles with azimuth and elevation, sunrise and sunset, start and end of the golden hour and the opening and closing times of the living, sleeping and children's area.
+* **Shutter mode control:** Buttons to open, close or move into sun protection all roller shutters or one area, and to switch on the automatic mode for all roller shutters. If the instance is not running, this is shown here.
+* **Control unit settings:** Switches for the automatic mode of the living, sleeping and children's area and for holiday and school holidays.
+
+**Shutter control**  
+List of all roller shutters with the current status (translated and colour-coded, e.g. open, closed, sun protection, rain alarm), 
+the switches for automatic opening, automatic closing and automatic sun protection and a slider for the shutter level. 
+On narrow screens (e.g. smartphone) one card per roller shutter is shown instead of a table.
+
+The menu in the top right corner opens the adapter configuration and this documentation.
+
+>:point_right: The buttons and switches set the data points under [shuttercontrol.0.control](#shuttercontrol0control) and [shuttercontrol.0.shutters](#shuttercontrol0shutters).
+
+
+_[Back to top](#documentation-and-instructions-for-shuttercontrol)_
+
+
+---
+
 
 ## Data points
 Shuttercontrol creates various data points under the following folders:
@@ -775,7 +815,7 @@ switched on with ```true``` and switched off with ```false```.*
 *Button to open **all** roller shutters in the children's area*
 
 * openLiving
-Button to open **all** roller shutters in the living area
+*Button to open **all** roller shutters in the living area*
 
 * openSleep
 *Button to open **all** shutters in the sleeping area*
@@ -801,6 +841,10 @@ or ends the next time - also over a restart of the adapter.
 
 * sunProtectSleep
 *Button to move the roller shutters in the sleeping area to the sun protection position*
+
+> :point_right: The area buttons select the roller shutters by their [Main shutter settings](#main-shutter-settings): 
+```close...``` and ```sunProtect...``` use the area for **closing**, ```open...``` uses the area for **opening**. 
+Roller shutters with an "(automatic)" area, e.g. **Living area (automatic)**, are included as well.
 
 
 _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
