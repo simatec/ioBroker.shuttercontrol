@@ -629,7 +629,7 @@ _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
 **Close roller shutters late**
 With this option the roller shutter is activated at a defined time (adjustable in the
 [Special times](#special-times)) is also shut down.
-> :exclamation: The lock-out protection is not taken into account here and the roller shutter is lowered despite the window being open! (Danger of being locked out!!) :exclamation:
+> :point_right: The window / door contact and the lockout protection are respected like in the other drives: with an open window the roller shutter only moves if the lockout protection allows moving down, and with **Drive to position after window has been closed** the drive is made up for after the window was closed.
 
 **Do not close roller shutters in summer**
 Some roller shutters should not be closed in summer. The period will be summer

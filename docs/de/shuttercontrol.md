@@ -634,7 +634,7 @@ _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
 **Rollladen spät schliessen**  
 Mit dieser Option wird der Rollladen zu einer definierten Zeit (einstellbar in den 
 [Sonderzeiten](#sonderzeiten)) zusätzlich heruntergefahren.
-> :exclamation: Der Aussperrschutz wird hierbei nicht berücksichtigt und der Rollladen trotz offenem Fenster runter gefahren! (Aussperr Gefahr!!) :exclamation:
+> :point_right: Der Fenster-/Türkontakt und der Aussperrschutz werden dabei wie bei den anderen Fahrten berücksichtigt: Bei offenem Fenster fährt der Rollladen nur, wenn der Aussperrschutz das Herunterfahren erlaubt, und mit **Fahren, nachdem Fenster geschlossen wurde** wird die Fahrt nach dem Schließen nachgeholt.
 
 **Rollladen im Sommer nicht schliessen**  
 Manche Rollläden sollen im Sommer nicht geschlossen werden. Der Zeitraum Sommer wird 
