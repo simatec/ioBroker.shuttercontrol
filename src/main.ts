@@ -103,6 +103,10 @@ class Shuttercontrol extends Adapter {
     private astroTimeChildrenUp: string | undefined;
     private astroTimeChildrenDown: string | undefined;
     private timer: ioBroker.Timeout | undefined;
+    // pending (debounced) write of shutters.currentStates
+    private saveTimer: ioBroker.Timeout | undefined | null;
+    // true once the stored runtime states were read on start - before that nothing may be written back
+    private statesLoaded = false;
 
     private resTrigger: string[] = [];
     private resSunInsideTemp: string[] = [];
@@ -610,7 +614,7 @@ class Shuttercontrol extends Adapter {
 
                                 //save old height
                                 await this.delay(2000); //already waited this.waitTime4StateCheck seconds.
-                                this.runTask(this.saveCurrentStates(false), 'saveCurrentStates');
+                                this.requestSaveCurrentStates();
 
                                 /*
                                     await sleep because e.g.
@@ -625,7 +629,7 @@ class Shuttercontrol extends Adapter {
                                     this.shutterSettings[s].firstCompleteUp = false;
                                     this.log.debug(`Reset firstCompleteUp #2 for ${this.shutterSettings[s].shutterName}`);
                                 }
-                                this.runTask(this.saveCurrentStates(false), 'saveCurrentStates');
+                                this.requestSaveCurrentStates();
                             }
                         }
                     }
@@ -706,6 +710,8 @@ class Shuttercontrol extends Adapter {
         try {
             this.log.info('cleaned everything up...');
             this.clearTimeout(this.timer);
+            this.clearTimeout(this.saveTimer);
+            this.saveTimer = null;
             clearWindowLevelTimers(this);
             schedule.cancelJob('shutterUpGoldenHourEnd');
             schedule.cancelJob('calcTimer');
@@ -723,7 +729,15 @@ class Shuttercontrol extends Adapter {
             schedule.cancelJob('shutterUpChildren');
             schedule.cancelJob('shutterDownChildren');
             schedule.cancelJob('shutterDownBrightness');
-            callback();
+
+            // @KI_HINWEIS: the runtime states are otherwise written only after the position check
+            // (up to "currentShutterStateTime"); a restart in that time lost the last automatic action
+            if (this.statesLoaded && this.shutterSettings?.length) {
+                this.setStateAsync('shutters.currentStates', { val: JSON.stringify(this.buildCurrentStates()), ack: true })
+                    .then(() => callback(), () => callback());
+            } else {
+                callback();
+            }
         } catch {
             callback();
         }
@@ -869,17 +883,54 @@ class Shuttercontrol extends Adapter {
                         this.log.debug(`${name}: settings deleted`);
                         delete currentStates[`${name}`];
                     }
-
-                    await this.delay(2000);
-                    await this.setStateAsync('shutters.currentStates', { val: JSON.stringify(currentStates), ack: true })
-                        .catch((e) => this.log.warn(e));
                 }
+                // written once after all entries are checked (before: once per entry, each after 2 s)
+                await this.setStateAsync('shutters.currentStates', { val: JSON.stringify(currentStates), ack: true })
+                    .catch((e) => this.log.warn(e));
+                this.statesLoaded = true;
             } else if (num === this.shutterSettings.length && !onStart) {
                 await this.setStateAsync('shutters.currentStates', { val: JSON.stringify(currentStates), ack: true })
                     .catch((e) => this.log.warn(e));
             }
-            await this.delay(100);
         }
+    }
+
+    /**
+     * Writes shutters.currentStates at most once per second: a drive reports several positions and several
+     * shutters often move at the same time - each report used to read and write the whole state.
+     */
+    private requestSaveCurrentStates(): void {
+        if (this.saveTimer) {
+            return;
+        }
+        this.saveTimer = this.setTimeout(() => {
+            this.saveTimer = null;
+            this.runTask(this.saveCurrentStates(false), 'saveCurrentStates');
+        }, 1000);
+    }
+
+    /**
+     * Runtime states of all shutters, as stored in shutters.currentStates.
+     *
+     * @returns runtime states by device name
+     */
+    private buildCurrentStates(): Record<string, ShutterRuntimeState> {
+        const states: Record<string, ShutterRuntimeState> = {};
+        for (const d of this.shutterSettings ?? []) {
+            states[d.shutterName.replace(/[.;, ]/g, '_')] = {
+                shutterName: d.shutterName,
+                currentAction: d.currentAction,
+                currentHeight: d.currentHeight,
+                triggerAction: d.triggerAction,
+                triggerHeight: d.triggerHeight,
+                oldHeight: d.oldHeight,
+                firstCompleteUp: d.firstCompleteUp,
+                alarmTriggerLevel: d.alarmTriggerLevel,
+                alarmTriggerAction: d.alarmTriggerAction,
+                lastAutoAction: d.lastAutoAction,
+            };
+        }
+        return states;
     }
 
     // +++++++++++++++++ Check States of Trigger after start ++++++++++++++++++++++++++++
@@ -1102,7 +1153,7 @@ class Shuttercontrol extends Adapter {
                             this.log.debug(`${resultStates[i].shutterName} level conversion is enabled!`);
                         }
                     }
-                    this.runTask(this.saveCurrentStates(false), 'saveCurrentStates');
+                    this.requestSaveCurrentStates();
                 }
             }
         }
