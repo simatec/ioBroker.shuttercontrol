@@ -16,6 +16,8 @@ function getDate(d?: Date): string {
 const NIGHT_ACTIONS = ['down', 'middle', 'Xmas', 'frost', 'OpenInSunProtect'];
 // last automatic actions that closed the shutter for the night
 const NIGHT_AUTO_ACTIONS = ['Down_Brightness', 'Down_LivingTime', 'Down_SleepTime', 'Down_ChildrenTime', 'Down_Complete', 'Down_Late', 'Sunset_down', 'GoldenHour_down', 'Elevation_down'];
+// no action known: after the nightly reset at 02:30 (calcTimer) and on a fresh install
+const NO_ACTIONS = ['none', '', 'undefined', 'null'];
 
 /**
  * The brightness sensor only opens a shutter that is closed for the night. During the day the brightness
@@ -27,8 +29,17 @@ const NIGHT_AUTO_ACTIONS = ['Down_Brightness', 'Down_LivingTime', 'Down_SleepTim
  */
 export function isInNightPosition(shutter: ShutterSettings): boolean {
     // while a window is open the action before the window was opened counts
-    const action = String(shutter.currentAction).startsWith('triggered') ? shutter.triggerAction : shutter.currentAction;
-    return NIGHT_ACTIONS.includes(String(action)) || NIGHT_AUTO_ACTIONS.includes(String(shutter.lastAutoAction));
+    const action = String(String(shutter.currentAction).startsWith('triggered') ? shutter.triggerAction : shutter.currentAction);
+    if (NIGHT_ACTIONS.includes(action) || NIGHT_AUTO_ACTIONS.includes(String(shutter.lastAutoAction))) {
+        return true;
+    }
+    // @KI_HINWEIS: the nightly reset sets all actions to 'none' - then the position decides:
+    // a shutter that is not open and not at the sun protection height still counts as closed for the night
+    if (NO_ACTIONS.includes(action) && NO_ACTIONS.includes(String(shutter.lastAutoAction))) {
+        const height = parseFloat(String(shutter.currentHeight));
+        return height !== parseFloat(String(shutter.heightUp)) && height !== parseFloat(String(shutter.heightDownSun));
+    }
+    return false;
 }
 
 /**
@@ -261,19 +272,21 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                         if (_autoUpState?.val === true) {
                             if (pendingAlarm == false) {
                                 let shutterHeight = 0;
+                                // action after opening - set below only when the shutter is driven (or already there),
+                                // so an open window ('triggered') keeps its state and only gets the new trigger action
+                                let upAction = 'up';
                                 if (shutterSettings[s].currentAction == 'sunProtect' ||
                                     shutterSettings[s].currentAction == 'OpenInSunProtect') {
 
                                     shutterHeight = parseFloat(String(shutterSettings[s].heightDownSun));
-                                    shutterSettings[s].currentAction = 'sunProtect';
+                                    upAction = 'sunProtect';
                                 } else {
                                     shutterHeight = parseFloat(String(shutterSettings[s].heightUp));
-                                    shutterSettings[s].currentAction = 'up';
                                 }
 
                                 // saving current required values to alarmtrigger
                                 shutterSettings[s].alarmTriggerLevel = shutterHeight;
-                                shutterSettings[s].alarmTriggerAction = shutterSettings[s].currentAction;
+                                shutterSettings[s].alarmTriggerAction = upAction;
 
 
                                 const _triggerState = shutterSettings[s].triggerID != '' ? await adapter.getForeignStateAsync(shutterSettings[s].triggerID).catch((e) => adapter.log.warn(e)) : null;
@@ -295,6 +308,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                             Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != shutterHeight &&
                                             shutterSettings[s].lastAutoAction != 'up_Brightness') {
 
+                                            shutterSettings[s].currentAction = upAction;
                                             shutterSettings[s].currentHeight = shutterHeight;
                                             shutterSettings[s].lastAutoAction = 'up_Brightness';
                                             shutterSettings[s].triggerHeight = shutterSettings[s].currentHeight; // reset Trigger
@@ -307,6 +321,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                         } else if (_shutterState?.val !== null && _shutterState?.val !== undefined &&
                                             Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterHeight) {
 
+                                            shutterSettings[s].currentAction = upAction;
                                             shutterSettings[s].currentHeight = shutterHeight;
                                             shutterSettings[s].triggerHeight = shutterSettings[s].currentHeight; // reset Trigger
                                             shutterSettings[s].triggerAction = shutterSettings[s].currentAction; // reset Trigger
@@ -323,6 +338,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                             Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != shutterHeight &&
                                             shutterSettings[s].lastAutoAction != 'up_Brightness') {
 
+                                            shutterSettings[s].currentAction = upAction;
                                             shutterSettings[s].currentHeight = shutterHeight;
                                             shutterSettings[s].lastAutoAction = 'up_Brightness';
 
@@ -333,6 +349,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                         } else if (_shutterState?.val !== null && _shutterState?.val !== undefined &&
                                             Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterHeight) {
 
+                                            shutterSettings[s].currentAction = upAction;
                                             shutterSettings[s].currentHeight = shutterHeight;
                                             await setShutterInfo(adapter, shutterSettings, shutterSettings[s], nameDevice);
 
@@ -349,7 +366,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                             Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != shutterHeight) {
 
                                             shutterSettings[s].triggerHeight = shutterHeight;
-                                            shutterSettings[s].triggerAction = shutterSettings[s].currentAction;
+                                            shutterSettings[s].triggerAction = upAction;
 
                                             adapter.log.info(`Lightsensor #7 Will open ID: ${shutterSettings[s].shutterName} value: ${shutterHeight}% after the window has been closed`);
                                             adapter.log.debug(`save new trigger height: ${shutterHeight}%`);
@@ -358,7 +375,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                             Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterHeight) {
 
                                             shutterSettings[s].triggerHeight = shutterHeight;
-                                            shutterSettings[s].triggerAction = shutterSettings[s].currentAction;
+                                            shutterSettings[s].triggerAction = upAction;
 
                                             adapter.log.info(`Lightsensor #8 Will open ID: ${shutterSettings[s].shutterName} value: ${shutterHeight}% after is the value for Lightsensor up`);
                                             adapter.log.debug(`save new trigger height: ${shutterHeight}%`);

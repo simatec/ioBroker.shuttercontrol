@@ -247,6 +247,9 @@ under **Type of control for closing (or opening) the roller shutter** by selecti
 
 **Object ID of brightness sensor** *The reference to the brightness sensor, e.g. from a weather station or from an outdoor motion sensor or separate brightness sensor.
 
+> :point_right: The brightness sensor only opens a shutter that is closed for the night (closed by the automation, or still closed in the morning).
+> During the day it does not move the shutter again, so sun protection, heat protection and positions set by hand stay as they are.
+
 
 _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
 
