@@ -544,6 +544,22 @@ tests.integration(path.join(__dirname, '..'), {
                 await createDevices();
                 config1 = buildConfig(1);
                 await harness.changeAdapterConfig('shuttercontrol', { native: config1 });
+                // objects of an older version with the old roles - they are updated on start
+                await setObject(`${NS}.shutters.autoUp.${SH.living.dev}`, {
+                    type: 'state',
+                    common: { name: 'old', role: 'switch', type: 'boolean', read: true, write: true },
+                    native: {},
+                });
+                await setObject(`${NS}.shutters.autoLevel.${SH.living.dev}`, {
+                    type: 'state',
+                    common: { name: 'old', role: 'value', type: 'number', unit: '%', read: true, write: false },
+                    native: {},
+                });
+                await setObject(`${NS}.shutters.autoState.${SH.living.dev}`, {
+                    type: 'state',
+                    common: { name: 'old', role: 'indicator', type: 'string', read: true, write: false },
+                    native: {},
+                });
                 await harness.startAdapterAndWait();
 
                 // all objects of the shutters are created (createShutter)
@@ -552,6 +568,9 @@ tests.integration(path.join(__dirname, '..'), {
                     for (const f of ['autoUp', 'autoDown', 'autoSun', 'autoState', 'autoLevel']) {
                         const obj = await getObject(`${NS}.shutters.${f}.${SH[k].dev}`);
                         assert.ok(obj, `object shutters.${f}.${SH[k].dev} missing`);
+                        const role = { autoUp: 'switch.enable', autoDown: 'switch.enable', autoSun: 'switch.enable', autoState: 'text', autoLevel: 'value.blind' }[f];
+                        await waitFor(async () => (await getObject(`${NS}.shutters.${f}.${SH[k].dev}`)).common.role === role, 10000, 200);
+                        assert.strictEqual((await getObject(`${NS}.shutters.${f}.${SH[k].dev}`)).common.role, role, `role of shutters.${f}.${SH[k].dev}`);
                     }
                 }
                 await waitFor(async () => (await val(`${NS}.shutters.autoLevel.${SH.disabled.dev}`)) !== undefined);
