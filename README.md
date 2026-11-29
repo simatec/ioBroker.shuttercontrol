@@ -49,6 +49,7 @@ When the adapter crashes or an other Code error happens, this error message that
 * (Schimi1983) The brightness sensor only opens shutters that are closed for the night; during the day it no longer overwrites sun protection, heat protection or manual positions (#794)
 * (Schimi1983) Sun protection is faster and lighter: a changed temperature or light sensor only checks the shutters that use it, and the drive delay is only waited after a shutter was really driven
 * (Schimi1983) The position to return to after an alarm is only stored when the shutter is really driven down (or held by an alarm), no longer when "in summer not down" or autoDown off skip the drive, and no longer every 5 minutes for shutters of type elevation (#851)
+* (simatec) Fix heat protection: when the heat limit was exceeded while the shutter was not driven (e.g. cloudy), the sun protection was lost and the shutter stayed at the sun protection height until the evening (#794)
 * (Schimi1983) Errors in background tasks (alarms, sun protection, buttons, astro drives) are logged instead of terminating the adapter (#955)
 * (Schimi1983) The object ID for the holiday state (HolidayDP) must match the state ID exactly, a partial ID is no longer recognised (#955)
 * (Schimi1983) Fix the close and sun protect buttons of an area: shutters with the "-auto" area are selected by their down area (#954)
