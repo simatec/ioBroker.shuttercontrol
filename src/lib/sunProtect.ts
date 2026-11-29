@@ -104,12 +104,15 @@ export async function sunProtect(
                                         const _sunLight = shutterSettings[s].lightSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].lightSensor).catch((e) => adapter.log.warn(e)) : null;
                                         sunLight = _sunLight?.val ? parseFloat(String(_sunLight.val)) : 0;
 
-                                        // heatProtection
+                                        // heatProtection - the shutter may move on from the sun protection height to heightDown.
+                                        // currentAction is kept: if the shutter is not driven in this run (e.g. cloudy), the sun protection
+                                        // must still be able to end later (#794)
+                                        let heatActive = false;
                                         if (shutterSettings[s].heatProtection == true &&
                                             Number(shutterSettings[s].tempHeatProtection) < outsideTemp &&
                                             shutterSettings[s].currentHeight != shutterSettings[s].heightDown) {
 
-                                            shutterSettings[s].currentAction = shutterSettings[s].currentAction == 'sunProtect' ? '' : shutterSettings[s].currentAction;
+                                            heatActive = true;
                                             heightDownSun = shutterSettings[s].heightDown;
                                             adapter.log.debug(`Heat Protection for ${shutterSettings[s].shutterName} is active`);
                                             adapter.log.debug(`currentAction ${shutterSettings[s].currentAction}`);
@@ -145,7 +148,7 @@ export async function sunProtect(
                                                     (shutterSettings[s].lightSensor != '' &&
                                                         Number(shutterSettings[s].valueLight) < sunLight ||
                                                         shutterSettings[s].lightSensor == '') &&
-                                                    shutterSettings[s].currentAction != 'sunProtect' &&
+                                                    (shutterSettings[s].currentAction != 'sunProtect' || heatActive) &&
                                                     shutterSettings[s].currentAction != 'OpenInSunProtect' &&
                                                     shutterSettings[s].currentAction != 'Manu_Mode') {
 
@@ -440,12 +443,15 @@ export async function sunProtect(
                                         const _outsideTempState = shutterSettings[s].outsideTempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].outsideTempSensor).catch((e) => adapter.log.warn(e)) : null;
                                         outsideTemp = _outsideTempState?.val ? parseFloat(String(_outsideTempState.val)) : 0;
 
-                                        // heatProtection
+                                        // heatProtection - the shutter may move on from the sun protection height to heightDown.
+                                        // currentAction is kept: if the shutter is not driven in this run (e.g. cloudy), the sun protection
+                                        // must still be able to end later (#794)
+                                        let heatActive = false;
                                         if (shutterSettings[s].heatProtection == true &&
                                             Number(shutterSettings[s].tempHeatProtection) < outsideTemp &&
                                             shutterSettings[s].currentHeight != shutterSettings[s].heightDown) {
 
-                                            shutterSettings[s].currentAction = shutterSettings[s].currentAction == 'sunProtect' ? '' : shutterSettings[s].currentAction;
+                                            heatActive = true;
                                             heightDownSun = shutterSettings[s].heightDown;
                                             adapter.log.debug(`Heat Protection for ${shutterSettings[s].shutterName} is active`);
                                         } else {
@@ -485,7 +491,7 @@ export async function sunProtect(
                                                     (shutterSettings[s].lightSensor != '' &&
                                                         Number(shutterSettings[s].valueLight) < sunLight ||
                                                         shutterSettings[s].lightSensor == '') &&
-                                                    shutterSettings[s].currentAction != 'sunProtect' &&
+                                                    (shutterSettings[s].currentAction != 'sunProtect' || heatActive) &&
                                                     shutterSettings[s].currentAction != 'OpenInSunProtect' &&
                                                     shutterSettings[s].currentAction != 'Manu_Mode') {
 
@@ -781,12 +787,15 @@ export async function sunProtect(
                                         const _outsideTempState = shutterSettings[s].outsideTempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].outsideTempSensor).catch((e) => adapter.log.warn(e)) : null;
                                         outsideTemp = _outsideTempState?.val ? parseFloat(String(_outsideTempState.val)) : 0;
 
-                                        // heatProtection
+                                        // heatProtection - the shutter may move on from the sun protection height to heightDown.
+                                        // currentAction is kept: if the shutter is not driven in this run (e.g. cloudy), the sun protection
+                                        // must still be able to end later (#794)
+                                        let heatActive = false;
                                         if (shutterSettings[s].heatProtection == true &&
                                             Number(shutterSettings[s].tempHeatProtection) < outsideTemp &&
                                             shutterSettings[s].currentHeight != shutterSettings[s].heightDown) {
 
-                                            shutterSettings[s].currentAction = shutterSettings[s].currentAction == 'sunProtect' ? '' : shutterSettings[s].currentAction;
+                                            heatActive = true;
                                             heightDownSun = shutterSettings[s].heightDown;
                                             adapter.log.debug(`Heat Protection for ${shutterSettings[s].shutterName} is active`);
                                         } else {
@@ -823,7 +832,7 @@ export async function sunProtect(
                                                     (shutterSettings[s].lightSensor != '' &&
                                                         Number(shutterSettings[s].valueLight) < sunLight ||
                                                         shutterSettings[s].lightSensor == '') &&
-                                                    shutterSettings[s].currentAction != 'sunProtect' &&
+                                                    (shutterSettings[s].currentAction != 'sunProtect' || heatActive) &&
                                                     shutterSettings[s].currentAction != 'OpenInSunProtect' &&
                                                     shutterSettings[s].currentAction != 'Manu_Mode') {
 
@@ -1343,12 +1352,15 @@ export async function sunProtect(
                                         const _outsideTempState = shutterSettings[s].outsideTempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].outsideTempSensor).catch((e) => adapter.log.warn(e)) : null;
                                         outsideTemp = _outsideTempState?.val ? parseFloat(String(_outsideTempState.val)) : 0;
 
-                                        // heatProtection
+                                        // heatProtection - the shutter may move on from the sun protection height to heightDown.
+                                        // currentAction is kept: if the shutter is not driven in this run (e.g. cloudy), the sun protection
+                                        // must still be able to end later (#794)
+                                        let heatActive = false;
                                         if (shutterSettings[s].heatProtection == true &&
                                             Number(shutterSettings[s].tempHeatProtection) < outsideTemp &&
                                             shutterSettings[s].currentHeight != shutterSettings[s].heightDown) {
 
-                                            shutterSettings[s].currentAction = shutterSettings[s].currentAction == 'sunProtect' ? '' : shutterSettings[s].currentAction;
+                                            heatActive = true;
                                             heightDownSun = shutterSettings[s].heightDown;
                                             adapter.log.debug(`Heat Protection for ${shutterSettings[s].shutterName} is active`);
                                         } else {
@@ -1383,7 +1395,7 @@ export async function sunProtect(
                                                 (shutterSettings[s].lightSensor != '' &&
                                                     Number(shutterSettings[s].valueLight) < sunLight ||
                                                     shutterSettings[s].lightSensor == '') &&
-                                                shutterSettings[s].currentAction != 'sunProtect' &&
+                                                (shutterSettings[s].currentAction != 'sunProtect' || heatActive) &&
                                                 shutterSettings[s].currentAction != 'OpenInSunProtect' &&
                                                 shutterSettings[s].currentAction != 'Manu_Mode') {
 
