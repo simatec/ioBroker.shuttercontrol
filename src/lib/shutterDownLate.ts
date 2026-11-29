@@ -41,6 +41,32 @@ export async function shutterDownLate(adapter: ioBroker.Adapter, shutterSettings
                                 if (pendingAlarm == false) {
                                     const nameDevice = shutterSettings[s].shutterName.replace(/[.;, ]/g, '_');
 
+                                    // window / door contact: like the other down drives, an open window blocks the drive
+                                    // unless the lockout protection allows it (autoDrive) - see shutterDownLiving
+                                    const _triggerState = shutterSettings[s].triggerID != '' ? await adapter.getForeignStateAsync(shutterSettings[s].triggerID).catch((e) => adapter.log.warn(e)) : null;
+                                    const mustValue = (`${shutterSettings[s].triggerState}`);
+                                    const mustValueTilted = shutterSettings[s].triggerStateTilted == 'none' ? (`${shutterSettings[s].triggerState}`) : (`${shutterSettings[s].triggerStateTilted}`);
+                                    const currentValue = _triggerState?.val !== null && _triggerState?.val !== undefined ? (`${_triggerState.val}`) : '';
+                                    const windowOpen = shutterSettings[s].triggerID != '' &&
+                                        currentValue !== mustValue &&
+                                        currentValue !== mustValueTilted;
+
+                                    if (windowOpen &&
+                                        (shutterSettings[s].autoDrive == 'onlyUp' || shutterSettings[s].autoDrive == 'off')) {
+
+                                        if (shutterSettings[s].driveAfterClose == true) {
+                                            shutterSettings[s].triggerHeight = targetLevel2Set;
+                                            shutterSettings[s].triggerAction = downAction;
+
+                                            adapter.log.info(`#26 Will close ID: ${shutterSettings[s].shutterName} value: ${targetLevel2Set}% after the window has been closed`);
+                                            adapter.log.debug(`save new trigger height: ${shutterSettings[s].triggerHeight}%`);
+                                            adapter.log.debug(`save new trigger action: ${shutterSettings[s].triggerAction}`);
+                                        } else {
+                                            adapter.log.info(`Down Late not moving ${shutterSettings[s].shutterName}: window / door is open`);
+                                        }
+                                        continue;
+                                    }
+
                                     shutterSettings[s].currentHeight = targetLevel2Set;
                                     shutterSettings[s].currentAction = downAction;
                                     shutterSettings[s].lastAutoAction = 'Down_Late';

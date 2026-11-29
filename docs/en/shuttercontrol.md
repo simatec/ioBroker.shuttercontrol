@@ -286,6 +286,8 @@ When the check mark is set, the setting **Time at which the configured roller sh
 > This function must be activated for each shutter in the [Shutter settings](#shutter-settings) with the check mark
 at **Close roller shutter late** for each roller shutter separately or deactivated if not desired.
 
+>:point_right: The window / door contact is also respected when closing late: if the window or door is still open, the roller shutter only moves if the [lockout protection](#main-shutter-settings) allows moving down. With **Drive to position after window has been closed** the drive is made up for as soon as the window is closed.
+
 **Close all shutters completely in the intermediate position** *Time when all shutters are completely closed in the evening (e.g. 10:00 p.m.)*.
 
 **Open roller shutter only if last movement x minutes ago:** *The roller shutter is only opened by the adapter if the time set here has elapsed.
@@ -627,7 +629,7 @@ _[Back to top](#documentation-and-instructions-for-shuttercontrol)_
 **Close roller shutters late**
 With this option the roller shutter is activated at a defined time (adjustable in the
 [Special times](#special-times)) is also shut down.
-> :exclamation: The lock-out protection is not taken into account here and the roller shutter is lowered despite the window being open! (Danger of being locked out!!) :exclamation:
+> :point_right: The window / door contact and the lockout protection are respected like in the other drives: with an open window the roller shutter only moves if the lockout protection allows moving down, and with **Drive to position after window has been closed** the drive is made up for after the window was closed.
 
 **Do not close roller shutters in summer**
 Some roller shutters should not be closed in summer. The period will be summer

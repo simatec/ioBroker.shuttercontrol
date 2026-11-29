@@ -288,6 +288,8 @@ Mit setzen des Hakens erscheint die Einstellung **Zeitpunkt, zu dem die dafür k
 > Diese Funktion muss für jeden Rollladen bei den  [Rollladen-Einstellungen](#rollladen-einstellungen) mit dem Haken
 bei **Rollladen spät schließen** separat aktiviert bzw. falls nicht gewünscht deaktiviert werden.
 
+>:point_right: Auch beim späten Schließen wird der Fenster-/Türkontakt berücksichtigt: Ist das Fenster oder die Tür noch offen, fährt der Rollladen nur, wenn der [Aussperrschutz](#haupteinstellungen-rollladen) das Herunterfahren erlaubt. Mit **Fahren, nachdem Fenster geschlossen wurde** wird die Fahrt nachgeholt, sobald das Fenster geschlossen ist.
+
 **Alle Rollläden in der Zwischenpostition vollständig schließen** *Zeit, wann alle Rollläden abends vollständig geschlossen werden (z.Bsp. 22:00Uhr)*
 
 **Öffne Rollladen nur wenn letzte Bewegung x Minuten her:** *Rollladen wird nur dann vom Adapter geöffnet, wenn die hier eingestellte Zeit
@@ -632,7 +634,7 @@ _[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
 **Rollladen spät schliessen**  
 Mit dieser Option wird der Rollladen zu einer definierten Zeit (einstellbar in den 
 [Sonderzeiten](#sonderzeiten)) zusätzlich heruntergefahren.
-> :exclamation: Der Aussperrschutz wird hierbei nicht berücksichtigt und der Rollladen trotz offenem Fenster runter gefahren! (Aussperr Gefahr!!) :exclamation:
+> :point_right: Der Fenster-/Türkontakt und der Aussperrschutz werden dabei wie bei den anderen Fahrten berücksichtigt: Bei offenem Fenster fährt der Rollladen nur, wenn der Aussperrschutz das Herunterfahren erlaubt, und mit **Fahren, nachdem Fenster geschlossen wurde** wird die Fahrt nach dem Schließen nachgeholt.
 
 **Rollladen im Sommer nicht schliessen**  
 Manche Rollläden sollen im Sommer nicht geschlossen werden. Der Zeitraum Sommer wird 
