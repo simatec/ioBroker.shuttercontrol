@@ -62,6 +62,26 @@ werden.
 ---
 
 
+## Schnellstart
+
+In vier Schritten zum ersten automatischen Rollladen:
+
+1. **Installieren:** shuttercontrol im Admin unter "Adapter" installieren und eine Instanz anlegen (siehe [Installation](#installation)).
+2. **Zeiten:** im Reiter [ZEIT-EINSTELLUNGEN](#zeit-einstellungen) festlegen, wann die Rollläden hoch und runter fahren, z.B. zu festen Zeiten oder nach Sonnenauf- und Sonnenuntergang. Wohn-, Schlaf- und Kinderbereich sind nur Gruppen mit eigenen Zeiten und können für beliebige Räume genutzt werden.
+3. **Rollläden hinzufügen:** in den HAUPTEINSTELLUNGEN den *shutter example* löschen, auf **Rollladen hinzufügen** klicken und den Positions-Datenpunkt (z.B. LEVEL) des Rollladens auswählen (siehe [Rollladeneinstellungen](#rollladeneinstellungen)).
+4. **Rollladen einstellen:** über den Bleistift beim Rollladen den Bereich für hoch und runter wählen. Fensterkontakt und Sonnenschutz sind optional. Speichern.
+
+Fertig, die Rollläden fahren jetzt automatisch. Im [Admin-Tab Rollläden](#admin-tab-rollläden) sieht man den Status aller Rollläden und kann die Automatik je Rollladen ein- und ausschalten.
+
+Alles Weitere (Sonnenschutz, Helligkeitssensor, Feiertage, Alarme, Weihnachtsmodus, ...) ist in den folgenden Kapiteln beschrieben.
+
+
+_[Zurück zum Anfang](#dokumentation-und-anleitung-für-shuttercontrol)_
+
+
+---
+
+
 ## Installation
 Der Adapter befindet sich im "stable" Verwahrungsort von ioBroker. Im Reiter "Adapter" wird dann 
 "shuttercontrol" ausgewählt und über (+) eine Instanz des Shuttercontrol-Adapters erzeugt.

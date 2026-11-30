@@ -61,6 +61,26 @@ be used.
 ---
 
 
+## Quick start
+
+Four steps to the first automatic shutter:
+
+1. **Install:** install shuttercontrol in the admin under "Adapters" and create an instance (see [Installation](#installation)).
+2. **Times:** in the tab [TIME SETTINGS](#time-settings), set when the shutters go up and down, e.g. at fixed times or at sunrise and sunset. The living, sleeping and children area are only groups with their own times and can be used for any rooms.
+3. **Add your shutters:** in the MAIN SETTINGS, delete the *shutter example*, click **Add shutter** and select the position data point (e.g. LEVEL) of the shutter (see [Shutter settings](#shutter-settings)).
+4. **Set up each shutter:** click the pencil next to the shutter and choose the area for up and down. A window contact and sun protection are optional. Save.
+
+That's it, the shutters now move by themselves. In the [Admin tab Shutters](#admin-tab-shutters) you see the status of all shutters and can switch the automatic on or off for each shutter.
+
+Everything else (sun protection, brightness sensor, holidays, alarms, Christmas mode, ...) is described in the following chapters.
+
+
+_[Back to top](#documentation-and-instructions-for-shuttercontrol)_
+
+
+---
+
+
 ## Installation
 The adapter is located in the "stable" repository of ioBroker. In the "Adapter" tab 
 "shuttercontrol" is selected and an instance of the shuttercontrol adapter is created via (+).
