@@ -39,6 +39,21 @@ export async function sunProtect(
     const usesSensor = (d: ShutterSettings): boolean => !sensorId ||
         d.tempSensor === sensorId || d.outsideTempSensor === sensorId || d.lightSensor === sensorId;
 
+    // @KI_HINWEIS: temperature and light sensors are shared by many shutters - read each one once per run instead of once per
+    // shutter. A sensor change during a run starts its own run (sensorId), so the values can not stay outdated.
+    const sensorStates = new Map<string, Promise<ioBroker.State | null | undefined | void>>();
+    const readSensor = (id: string | undefined): Promise<ioBroker.State | null | undefined | void> => {
+        if (!id) {
+            return Promise.resolve(null);
+        }
+        let state = sensorStates.get(id);
+        if (!state) {
+            state = adapter.getForeignStateAsync(id).catch((e) => adapter.log.warn(e));
+            sensorStates.set(id, state);
+        }
+        return state;
+    };
+
     await adapter.delay(2000);
     if (shutterSettings) {
         const result = shutterSettings.filter((d) => (d.enabled === true || d.enabled === 'true') && usesSensor(d)); // Filter enabled
@@ -95,13 +110,13 @@ export async function sunProtect(
                                         let outsideTemp = 0;
                                         let sunLight = 0;
 
-                                        const _insideTempState = shutterSettings[s].tempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].tempSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _insideTempState = await readSensor(shutterSettings[s].tempSensor);
                                         insideTemp = _insideTempState?.val ? parseFloat(String(_insideTempState.val)) : 0;
 
-                                        const _outsideTempState = shutterSettings[s].outsideTempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].outsideTempSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _outsideTempState = await readSensor(shutterSettings[s].outsideTempSensor);
                                         outsideTemp = _outsideTempState?.val ? parseFloat(String(_outsideTempState.val)) : 0;
 
-                                        const _sunLight = shutterSettings[s].lightSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].lightSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _sunLight = await readSensor(shutterSettings[s].lightSensor);
                                         sunLight = _sunLight?.val ? parseFloat(String(_sunLight.val)) : 0;
 
                                         // heatProtection - the shutter may move on from the sun protection height to heightDown.
@@ -436,11 +451,11 @@ export async function sunProtect(
                                         let outsideTemp = 0;
                                         let sunLight = 0;
 
-                                        const _insideTempState = shutterSettings[s].tempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].tempSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _insideTempState = await readSensor(shutterSettings[s].tempSensor);
 
                                         insideTemp = _insideTempState?.val ? parseFloat(String(_insideTempState.val)) : 0;
 
-                                        const _outsideTempState = shutterSettings[s].outsideTempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].outsideTempSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _outsideTempState = await readSensor(shutterSettings[s].outsideTempSensor);
                                         outsideTemp = _outsideTempState?.val ? parseFloat(String(_outsideTempState.val)) : 0;
 
                                         // heatProtection - the shutter may move on from the sun protection height to heightDown.
@@ -458,7 +473,7 @@ export async function sunProtect(
                                             heightDownSun = shutterSettings[s].heightDownSun;
                                         }
 
-                                        const _sunLight = shutterSettings[s].lightSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].lightSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _sunLight = await readSensor(shutterSettings[s].lightSensor);
                                         sunLight = _sunLight?.val ? parseFloat(String(_sunLight.val)) : 0;
 
                                         // bright again: stop a running end delay and also reset an expired one ('0') -
@@ -784,7 +799,7 @@ export async function sunProtect(
                                         let outsideTemp = 0;
                                         let sunLight = 0;
 
-                                        const _outsideTempState = shutterSettings[s].outsideTempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].outsideTempSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _outsideTempState = await readSensor(shutterSettings[s].outsideTempSensor);
                                         outsideTemp = _outsideTempState?.val ? parseFloat(String(_outsideTempState.val)) : 0;
 
                                         // heatProtection - the shutter may move on from the sun protection height to heightDown.
@@ -802,7 +817,7 @@ export async function sunProtect(
                                             heightDownSun = shutterSettings[s].heightDownSun;
                                         }
 
-                                        const _sunLight = shutterSettings[s].lightSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].lightSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _sunLight = await readSensor(shutterSettings[s].lightSensor);
                                         sunLight = _sunLight?.val ? parseFloat(String(_sunLight.val)) : 0;
 
                                         // bright again: stop a running end delay and also reset an expired one ('0') -
@@ -1349,7 +1364,7 @@ export async function sunProtect(
                                         let outsideTemp = 0;
                                         let sunLight = 0;
 
-                                        const _outsideTempState = shutterSettings[s].outsideTempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].outsideTempSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _outsideTempState = await readSensor(shutterSettings[s].outsideTempSensor);
                                         outsideTemp = _outsideTempState?.val ? parseFloat(String(_outsideTempState.val)) : 0;
 
                                         // heatProtection - the shutter may move on from the sun protection height to heightDown.
@@ -1367,7 +1382,7 @@ export async function sunProtect(
                                             heightDownSun = shutterSettings[s].heightDownSun;
                                         }
 
-                                        const _sunLight = shutterSettings[s].lightSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].lightSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _sunLight = await readSensor(shutterSettings[s].lightSensor);
                                         sunLight = _sunLight?.val ? parseFloat(String(_sunLight.val)) : 0;
 
                                         // bright again: stop a running end delay and also reset an expired one ('0') -
@@ -1673,7 +1688,7 @@ export async function sunProtect(
 
                                         let insideTemp = 0;
 
-                                        const _insideTempState = shutterSettings[s].tempSensor != '' ? await adapter.getForeignStateAsync(shutterSettings[s].tempSensor).catch((e) => adapter.log.warn(e)) : null;
+                                        const _insideTempState = await readSensor(shutterSettings[s].tempSensor);
                                         insideTemp = _insideTempState?.val ? parseFloat(String(_insideTempState.val)) : 0;
 
                                         if (currentValue === mustValue ||

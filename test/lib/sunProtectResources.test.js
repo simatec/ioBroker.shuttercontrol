@@ -127,3 +127,47 @@ describe('sun protection: resources', () => {
         expect(adapter.autoSunReads).to.deep.equal(['A', 'B']);
     });
 });
+
+describe('sun protection: shared sensors', () => {
+    it('reads a sensor that several shutters use only once per run and still drives all shutters', async () => {
+        const reads = {};
+        const adapter = adapterMock();
+        adapter.getForeignStateAsync = async id => {
+            reads[id] = (reads[id] || 0) + 1;
+            if (id === 'netatmo.0.outside') {
+                return { val: 25, ack: true };
+            }
+            if (id === 'zigbee.0.lux') {
+                return { val: 50000, ack: true };
+            }
+            if (id.endsWith('.position')) {
+                return { val: 100, ack: true, lc: 0 };
+            }
+            return null;
+        };
+        const sunny = { tempOutside: '20', lightSensor: 'zigbee.0.lux', valueLight: '30000', hysteresisOutside: '5', hysteresisLight: '45' };
+        const settings = [shutter('A', sunny), shutter('B', sunny), shutter('C', sunny)];
+
+        await sunProtect(adapter, 30, 180, settings);
+
+        expect(reads['netatmo.0.outside']).to.equal(1);
+        expect(reads['zigbee.0.lux']).to.equal(1);
+        expect(adapter.drives).to.deep.equal([30, 30, 30]);
+        expect(settings.map(d => d.currentAction)).to.deep.equal(['sunProtect', 'sunProtect', 'sunProtect']);
+    });
+
+    it('reads the sensors again in the next run', async () => {
+        const reads = [];
+        const adapter = adapterMock();
+        adapter.getForeignStateAsync = async id => {
+            reads.push(id);
+            return id.endsWith('.position') ? { val: 100, ack: true, lc: 0 } : { val: 10, ack: true };
+        };
+        const settings = [shutter('A'), shutter('B')];
+
+        await sunProtect(adapter, 30, 180, settings);
+        await sunProtect(adapter, 30, 180, settings);
+
+        expect(reads.filter(id => id === 'netatmo.0.outside')).to.have.length(2);
+    });
+});
