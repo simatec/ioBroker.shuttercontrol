@@ -113,7 +113,7 @@ async function driveshutterUpLiving(adapter: ioBroker.Adapter, upTimeLiving: str
                                 const _shutterState = await adapter.getForeignStateAsync(shutterSettings[s].name).catch((e) => adapter.log.warn(e));
 
                                 if (_shutterState?.val !== null && _shutterState?.val !== undefined &&
-                                    Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != (shutterSettings[s] as ShutterSettings & { shutterHeight?: number }).shutterHeight) {
+                                    Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != shutterHeight) {
 
                                     shutterSettings[s].triggerHeight = shutterHeight;
                                     shutterSettings[s].triggerAction = shutterSettings[s].currentAction;
