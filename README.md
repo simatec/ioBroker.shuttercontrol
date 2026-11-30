@@ -45,7 +45,7 @@ When the adapter crashes or an other Code error happens, this error message that
 ## Changelog
 <!-- ### __WORK IN PROGRESS__ -->
 ### __WORK IN PROGRESS__
-
+* (Schimi1983) State roles according to the ioBroker role list: switches for auto up/down/sun use `switch.enable`, the auto level uses `value.blind`, the auto state uses `text` (some old installations still had `indicator`), the time states in `info` use `text`, elevation and azimuth show the unit °, `shutters.currentStates` is read-only (only the adapter writes it). IDs stay the same, existing objects are updated on start
 * (Schimi1983) The runtime states of the shutters are also saved when the adapter stops (a restart right after a drive no longer loses the last automatic action), written once on start instead of every 2 s per shutter and at most once per second while shutters are moving
 * (simatec) Fix late down: an open window / door contact is now respected like in the other down drives - the shutter is not closed (or only after the window was closed), unless the lockout protection allows the drive (#796)
 * (Schimi1983) The brightness sensor only opens shutters that are closed for the night; during the day it no longer overwrites sun protection, heat protection or manual positions (#794)

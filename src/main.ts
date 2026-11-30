@@ -1873,7 +1873,7 @@ class Shuttercontrol extends Adapter {
                         await this.setObjectNotExistsAsync(`shutters.autoUp.${objectName}`, {
                             type: "state",
                             common: {
-                                role: "switch",
+                                role: "switch.enable",
                                 name: result[i].shutterName,
                                 type: "boolean",
                                 read: true,
@@ -1893,7 +1893,7 @@ class Shuttercontrol extends Adapter {
                         await this.setObjectNotExistsAsync(`shutters.autoDown.${objectName}`, {
                             type: "state",
                             common: {
-                                role: "switch",
+                                role: "switch.enable",
                                 name: result[i].shutterName,
                                 type: "boolean",
                                 read: true,
@@ -1913,7 +1913,7 @@ class Shuttercontrol extends Adapter {
                         await this.setObjectNotExistsAsync(`shutters.autoSun.${objectName}`, {
                             type: "state",
                             common: {
-                                role: "switch",
+                                role: "switch.enable",
                                 name: result[i].shutterName,
                                 type: "boolean",
                                 read: true,
@@ -1953,7 +1953,7 @@ class Shuttercontrol extends Adapter {
                         await this.setObjectNotExistsAsync(`shutters.autoLevel.${objectName}`, {
                             type: "state",
                             common: {
-                                role: "value",
+                                role: "value.blind",
                                 name: result[i].shutterName,
                                 type: "number",
                                 unit: "%",
@@ -1962,6 +1962,14 @@ class Shuttercontrol extends Adapter {
                             },
                             native: {},
                         });
+
+                        // @KI_HINWEIS: setObjectNotExistsAsync does not touch existing objects - objects created by older
+                        // versions get the current role here (only common.role, the ID and the values stay)
+                        await this.updateRole(`shutters.autoUp.${objectName}`, 'switch.enable');
+                        await this.updateRole(`shutters.autoDown.${objectName}`, 'switch.enable');
+                        await this.updateRole(`shutters.autoSun.${objectName}`, 'switch.enable');
+                        await this.updateRole(`shutters.autoState.${objectName}`, 'text');
+                        await this.updateRole(`shutters.autoLevel.${objectName}`, 'value.blind');
 
                         const _autoLevel = await this.getStateAsync(`shutters.autoLevel.${objectName}`).catch((e) => this.log.warn(e));
                         if (!_autoLevel) {
@@ -1980,6 +1988,20 @@ class Shuttercontrol extends Adapter {
         }
     }
 
+
+    /**
+     * Sets the role of an existing object when it differs, e.g. for objects created by an older version.
+     *
+     * @param id - object ID relative to the adapter namespace
+     * @param role - the expected role
+     */
+    private async updateRole(id: string, role: string): Promise<void> {
+        const obj = await this.getObjectAsync(id).catch((e) => this.log.warn(e));
+        if (obj && obj.common && obj.common.role !== role) {
+            this.log.debug(`update role of ${id}: ${obj.common.role} -> ${role}`);
+            await this.extendObjectAsync(id, { common: { role } }).catch((e) => this.log.warn(e));
+        }
+    }
 
     // +++++++++++++++++++++ delete all states of deleting shutter ++++++++++++++++++
 

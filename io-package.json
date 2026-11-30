@@ -381,7 +381,7 @@
         "name": "current shutter states",
         "type": "string",
         "read": true,
-        "write": true,
+        "write": false,
         "expert": true
       },
       "native": {}
@@ -771,7 +771,7 @@
       "_id": "info.upTimeSleep",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "Up Time Sleep Area",
         "type": "string",
         "read": true,
@@ -784,7 +784,7 @@
       "_id": "info.upTimeChildren",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "Up Time Children Area",
         "type": "string",
         "read": true,
@@ -797,7 +797,7 @@
       "_id": "info.upTimeLiving",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "Up Time Living Area",
         "type": "string",
         "read": true,
@@ -810,7 +810,7 @@
       "_id": "info.downTimeSleep",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "down Time Sleep Area",
         "type": "string",
         "read": true,
@@ -823,7 +823,7 @@
       "_id": "info.downTimeChildren",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "down Time Children Area",
         "type": "string",
         "read": true,
@@ -836,7 +836,7 @@
       "_id": "info.downTimeLiving",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "down Time Living Area",
         "type": "string",
         "read": true,
@@ -849,7 +849,7 @@
       "_id": "info.Sunrise",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "Sunrise Time",
         "type": "string",
         "read": true,
@@ -862,7 +862,7 @@
       "_id": "info.Sunset",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "Sunset Time",
         "type": "string",
         "read": true,
@@ -875,7 +875,7 @@
       "_id": "info.GoldenHour",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "Goldenhour Time",
         "type": "string",
         "read": true,
@@ -888,7 +888,7 @@
       "_id": "info.GoldenHourEnd",
       "type": "state",
       "common": {
-        "role": "state",
+        "role": "text",
         "name": "Goldenhour end Time",
         "type": "string",
         "read": true,
@@ -904,6 +904,7 @@
         "role": "value.sun.elevation",
         "name": "current Elevation",
         "type": "number",
+        "unit": "°",
         "read": true,
         "write": false,
         "def": 0
@@ -917,6 +918,7 @@
         "role": "value.sun.azimuth",
         "name": "current Azimut",
         "type": "number",
+        "unit": "°",
         "read": true,
         "write": false,
         "def": 0
