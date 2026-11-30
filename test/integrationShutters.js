@@ -1097,6 +1097,25 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.deepStrictEqual(errorLogs(), []);
             });
 
+            it('unload: the runtime state of a drive just before the stop is saved', async function () {
+                this.timeout(120000);
+                await press('closeLiving');
+                await expectLevels({ living: 0 });
+                // stop right away - the regular save only runs after the position check
+                await harness.stopAdapter();
+                const states = JSON.parse(await val(`${NS}.shutters.currentStates`));
+                assert.strictEqual(states[SH.living.dev].currentAction, 'down');
+                assert.strictEqual(Number(states[SH.living.dev].currentHeight), 0);
+                assert.deepStrictEqual(errorLogs(), []);
+
+                await restartAdapter();
+                await wait(5000); // the states are written once on start (before: 2 s per shutter)
+                const restored = JSON.parse(await val(`${NS}.shutters.currentStates`));
+                assert.strictEqual(restored[SH.living.dev].currentAction, 'down');
+                await expectAutoStates({ living: 'down' });
+                assert.deepStrictEqual(errorLogs(), []);
+            });
+
             it('brightness sensor (lightsensorUpDown): down below lightsensorDown with xmas level (config phase 2)', async function () {
                 this.timeout(240000);
                 await harness.stopAdapter();
@@ -1120,7 +1139,7 @@ tests.integration(path.join(__dirname, '..'), {
                 const stopTime = Date.now() - t0;
                 console.log(`    adapter stopped in ${stopTime} ms, exit: ${harness.adapterExit}`);
                 assert.ok(stopTime < 15000, `stop took ${stopTime} ms`);
-                assert.strictEqual(harness.getLogs().filter(l => /cleaned everything up/.test(l.message)).length, 3, 'onUnload not called');
+                assert.strictEqual(harness.getLogs().filter(l => /cleaned everything up/.test(l.message)).length, 4, 'onUnload not called');
                 const errs = errorLogs();
                 const warns = warnLogs();
                 if (warns.length) {
