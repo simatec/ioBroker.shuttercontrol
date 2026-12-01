@@ -29,19 +29,21 @@ export async function sunProtect(
     const driveDelayUpSleep = adapter.config.driveDelayUpAstro != 0 ? adapter.config.driveDelayUpAstro * 1000 : 20;
     const vRound = adapter.config.shutterStateRound;
 
+    // Temperature and light sensors are shared by many shutters, so each one is read only once per run. After a
+    // drive the run waits, and the sensors may have changed in the meantime - the cache is cleared after every wait.
+    const sensorStates = new Map<string, Promise<ioBroker.State | null | undefined | void>>();
+
     // the drive delay keeps several shutters from starting at the same time - only needed after a real drive
     const driveDelay = async (drivesBefore: number): Promise<void> => {
         if (getDriveCount() !== drivesBefore) {
             await adapter.delay(driveDelayUpSleep);
+            sensorStates.clear(); // read the sensors again after waiting
         }
     };
     // a changed sensor only concerns the shutters that use it; sun position changes check all shutters
     const usesSensor = (d: ShutterSettings): boolean => !sensorId ||
         d.tempSensor === sensorId || d.outsideTempSensor === sensorId || d.lightSensor === sensorId;
 
-    // temperature and light sensors are shared by many shutters - read each one once per run instead of once per
-    // shutter. A sensor change during a run starts its own run (sensorId), so the values can not stay outdated.
-    const sensorStates = new Map<string, Promise<ioBroker.State | null | undefined | void>>();
     const readSensor = (id: string | undefined): Promise<ioBroker.State | null | undefined | void> => {
         if (!id) {
             return Promise.resolve(null);
