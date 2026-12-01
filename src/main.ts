@@ -730,7 +730,7 @@ class Shuttercontrol extends Adapter {
             schedule.cancelJob('shutterDownChildren');
             schedule.cancelJob('shutterDownBrightness');
 
-            // @KI_HINWEIS: the runtime states are otherwise written only after the position check
+            // the runtime states are otherwise written only after the position check
             // (up to "currentShutterStateTime"); a restart in that time lost the last automatic action
             if (this.statesLoaded && this.shutterSettings?.length) {
                 this.setStateAsync('shutters.currentStates', { val: JSON.stringify(this.buildCurrentStates()), ack: true })
@@ -1718,7 +1718,7 @@ class Shuttercontrol extends Adapter {
         this.log.debug(`Shutdown shutters sleep area: ${this.downTimeSleep} | debug ${debugCnt}`);
         this.delayCalc();
 
-        // @KI_HINWEIS: the area jobs get the delays as values - plan them only after delayCalc() for the times
+        // the area jobs get the delays as values - plan them only after delayCalc() for the times
         // of today, before the jobs got the delays of the previous calculation (on the first start always 0)
         this.runTask(shutterUpLiving(this, this.upTimeLiving, this.autoLivingStr as string | boolean, this.shutterSettings), 'shutterUpLiving');
         this.runTask(shutterUpSleep(this, this.upTimeSleep, this.delayUp, this.autoSleepStr as string | boolean, this.shutterSettings), 'shutterUpSleep');
@@ -1966,7 +1966,7 @@ class Shuttercontrol extends Adapter {
                             native: {},
                         });
 
-                        // @KI_HINWEIS: setObjectNotExistsAsync does not touch existing objects - objects created by older
+                        // setObjectNotExistsAsync does not touch existing objects - objects created by older
                         // versions get the current role here (only common.role, the ID and the values stay)
                         await this.updateRole(`shutters.autoUp.${objectName}`, 'switch.enable');
                         await this.updateRole(`shutters.autoDown.${objectName}`, 'switch.enable');
