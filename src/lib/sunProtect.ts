@@ -39,7 +39,7 @@ export async function sunProtect(
     const usesSensor = (d: ShutterSettings): boolean => !sensorId ||
         d.tempSensor === sensorId || d.outsideTempSensor === sensorId || d.lightSensor === sensorId;
 
-    // @KI_HINWEIS: temperature and light sensors are shared by many shutters - read each one once per run instead of once per
+    // temperature and light sensors are shared by many shutters - read each one once per run instead of once per
     // shutter. A sensor change during a run starts its own run (sensorId), so the values can not stay outdated.
     const sensorStates = new Map<string, Promise<ioBroker.State | null | undefined | void>>();
     const readSensor = (id: string | undefined): Promise<ioBroker.State | null | undefined | void> => {
