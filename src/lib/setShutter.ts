@@ -1,7 +1,5 @@
-import { shutterState } from './shutterState'; // shutterState
 import type { ShutterSettings } from './types';
 
-let checkShutterState = true;
 // number of drive commands sent - lets callers see whether a shutter was really driven
 let driveCount = 0;
 
@@ -50,7 +48,6 @@ export async function setShutterState(
         adapter.log.warn(`The value for ${currentShutterSettings.shutterName} could not be set: ${err}`);
     }
 
-    checkShutterState = false;
     await setShutterInfo(adapter, shutterSettings, currentShutterSettings, nameDevice);
 }
 
@@ -79,8 +76,5 @@ export async function setShutterInfo(
         });
     } catch (err) {
         adapter.log.warn(`autoState and/or Level for Shutter ${nameDevice} could not be set: ${err}`);
-    }
-    if (checkShutterState) {
-        await shutterState(currentShutterSettings.name, adapter, shutterSettings, false);
     }
 }

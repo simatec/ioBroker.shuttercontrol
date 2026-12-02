@@ -33,7 +33,7 @@ export function isInNightPosition(shutter: ShutterSettings): boolean {
     if (NIGHT_ACTIONS.includes(action) || NIGHT_AUTO_ACTIONS.includes(String(shutter.lastAutoAction))) {
         return true;
     }
-    // @KI_HINWEIS: the nightly reset sets all actions to 'none' - then the position decides:
+    // the nightly reset sets all actions to 'none' - then the position decides:
     // a shutter that is not open and not at the sun protection height still counts as closed for the night
     if (NO_ACTIONS.includes(action) && NO_ACTIONS.includes(String(shutter.lastAutoAction))) {
         const height = parseFloat(String(shutter.currentHeight));
