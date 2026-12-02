@@ -160,7 +160,7 @@
     "dataSource": "push",
     "tier": 2,
     "stopBeforeUpdate": true,
-    "messagebox": true,
+    "messagebox": false,
     "dependencies": [
       {
         "js-controller": ">=6.0.11"
