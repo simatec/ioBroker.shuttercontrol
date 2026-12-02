@@ -1189,6 +1189,12 @@ class Shuttercontrol extends Adapter {
                 this.log.warn('system settings cannot be called up. Please check configuration!');
             }
         }
+
+        // The sun position is otherwise only calculated by the 5-minute job, so sensor changes right after a start
+        // would be ignored. Only the values in memory are set here - the states and their drives follow with the job.
+        if (this.hasValidCoordinates()) {
+            this.calcSunPos();
+        }
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1735,26 +1741,38 @@ class Shuttercontrol extends Adapter {
     // ++++++++++++++++++ Calc current Sun position all 5 Min ++++++++++++++++++++++
 
     private sunPos(): void {
+        if (!this.calcSunPos()) {
+            return;
+        }
+
+        this.log.debug(`Sun Azimut: ${this.azimuth}°`);
+        void this.setState('info.Azimut', { val: this.azimuth, ack: true });
+        this.log.debug(`Sun Elevation: ${this.elevation}°`);
+        void this.setState('info.Elevation', { val: this.elevation, ack: true });
+    }
+
+    /**
+     * Calculates the current sun position into this.azimuth / this.elevation without writing the states.
+     *
+     * @returns false if the coordinates are missing or invalid
+     */
+    private calcSunPos(): boolean {
         let currentPos: SunCalcModule.Position;
         if (!this.hasValidCoordinates()) {
             this.log.error('cannot calculate astrodata ... please check your config for latitude und longitude!!');
-            return;
+            return false;
         }
         try {
             currentPos = SunCalc.getPosition(new Date(), this.config.latitude as unknown as number, this.config.longitude as unknown as number);
             this.log.debug('calculate astrodata ...');
         } catch (e) {
             this.log.error('cannot calculate astrodata ... please check your config for latitude und longitude!!');
-            return;
+            return false;
         }
 
         this.azimuth = Math.round(10 * currentPos.azimuth) / 10;
         this.elevation = Math.round(10 * currentPos.altitude) / 10;
-
-        this.log.debug(`Sun Azimut: ${this.azimuth}°`);
-        void this.setState('info.Azimut', { val: this.azimuth, ack: true });
-        this.log.debug(`Sun Elevation: ${this.elevation}°`);
-        void this.setState('info.Elevation', { val: this.elevation, ack: true });
+        return true;
     }
 
     /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
