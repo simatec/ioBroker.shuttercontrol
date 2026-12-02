@@ -33,14 +33,6 @@ import type { ShutterRuntimeState, ShutterSettings } from './lib/types';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const SunCalc: typeof SunCalcModule = require('suncalc');
 
-/** Row of the shutter list as it is sent to the tab (message 'tab') */
-type ShutterTabRow = ShutterSettings & {
-    autoDown?: string;
-    autoUp?: string;
-    autoSun?: string;
-    autoState?: string;
-};
-
 // +++++++++++++++++ Get longitude an latidude from system config ++++++++++++++++++++
 
 /**
@@ -151,7 +143,6 @@ class Shuttercontrol extends Adapter {
         // start here!
         this.on('ready', this.onReady.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
-        this.on('message', this.onMessage.bind(this));
         this.on('unload', this.onUnload.bind(this));
     }
 
@@ -680,26 +671,6 @@ class Shuttercontrol extends Adapter {
             }
             if (id === `${this.namespace}.control.autoAll`) {
                 this.runTask(buttonAction(this, 'autoAll', this.shutterSettings), 'buttonAction');
-            }
-        }
-    }
-
-    private onMessage(obj: ioBroker.Message): void {
-        if (obj?.command === 'tab' && obj.callback) {
-            const shutterSettings: ShutterTabRow[] = this.config.events;
-
-            for (let s = 0; s < shutterSettings.length; s++) {
-                const nameDevice = shutterSettings[s].shutterName.replace(/[.;, ]/g, '_');
-
-                shutterSettings[s].autoDown = `shutters.autoDown.${nameDevice}`;
-                shutterSettings[s].autoUp = `shutters.autoUp.${nameDevice}`;
-                shutterSettings[s].autoSun = `shutters.autoSun.${nameDevice}`;
-                shutterSettings[s].autoState = `shutters.autoState.${nameDevice}`;
-            }
-            try {
-                this.sendTo(obj.from, obj.command, { data: { events: shutterSettings } }, obj.callback);
-            } catch (e) {
-                this.log.error('Tab-Menu is not loaded');
             }
         }
     }
