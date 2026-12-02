@@ -176,6 +176,9 @@ class Shuttercontrol extends Adapter {
             }
         });
 
+        // type and names of the objects from io-package.json for installations of older versions
+        this.runTask(this.updateInstanceObjects(), 'updateInstanceObjects');
+
         // christmas period: info.Xmas and switch control.Xmas
         this.runTask(this.syncXmasState(), 'syncXmasState');
 
@@ -2003,6 +2006,36 @@ class Shuttercontrol extends Adapter {
         if (obj && obj.common && obj.common.role !== role) {
             this.log.debug(`update role of ${id}: ${obj.common.role} -> ${role}`);
             await this.extendObjectAsync(id, { common: { role } }).catch((e) => this.log.warn(e));
+        }
+    }
+
+    /**
+     * Brings the objects defined in io-package.json (instanceObjects) of older versions up to date.
+     * Missing ones (e.g. the channels shutters.autoState / autoLevel, new in this version) are created. js-controller
+     * keeps the type and the name of existing ones (the name is preserved on purpose), so `shutters` would stay a
+     * channel and the names English only.
+     * The name is only replaced while it is still a plain string (all older versions used plain strings),
+     * roles and values are not touched.
+     */
+    private async updateInstanceObjects(): Promise<void> {
+        const instanceObjects = (this.ioPack?.instanceObjects ?? []) as ioBroker.Object[];
+        for (const def of instanceObjects) {
+            const obj = await this.getObjectAsync(def._id).catch((e) => this.log.warn(e));
+            if (!obj) {
+                await this.setObjectNotExistsAsync(def._id, def).catch((e) => this.log.warn(e));
+                continue;
+            }
+            const update: Record<string, unknown> = {};
+            if (obj.type !== def.type) {
+                update.type = def.type;
+            }
+            if (typeof obj.common?.name === 'string' && typeof def.common?.name === 'object') {
+                update.common = { name: def.common.name };
+            }
+            if (Object.keys(update).length) {
+                this.log.debug(`update object ${def._id}: ${Object.keys(update).join(', ')}`);
+                await this.extendObjectAsync(def._id, update as ioBroker.PartialObject).catch((e) => this.log.warn(e));
+            }
         }
     }
 
