@@ -45,6 +45,7 @@ When the adapter crashes or an other Code error happens, this error message that
 ## Changelog
 <!-- ### __WORK IN PROGRESS__ -->
 ### __WORK IN PROGRESS__
+* (Schimi1983) Fix the delays between the areas: the sleep and children areas (and the complete down drive) get the delays calculated for the times of the current day (before they got the values of the previous calculation, after a start always 0); the living area recognises a shutter that is already up when the window is open; removed a position check that only ran until the first drive after the start
 * (Schimi1983) Documentation: quick start for beginners (4 steps to the first automatic shutter)
 * (Schimi1983) State roles according to the ioBroker role list: switches for auto up/down/sun use `switch.enable`, the auto level uses `value.blind`, the auto state uses `text` (some old installations still had `indicator`), the time states in `info` use `text`, elevation and azimuth show the unit °, `shutters.currentStates` is read-only (only the adapter writes it). IDs stay the same, existing objects are updated on start
 * (Schimi1983) The runtime states of the shutters are also saved when the adapter stops (a restart right after a drive no longer loses the last automatic action), written once on start instead of every 2 s per shutter and at most once per second while shutters are moving

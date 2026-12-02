@@ -730,7 +730,7 @@ class Shuttercontrol extends Adapter {
             schedule.cancelJob('shutterDownChildren');
             schedule.cancelJob('shutterDownBrightness');
 
-            // @KI_HINWEIS: the runtime states are otherwise written only after the position check
+            // the runtime states are otherwise written only after the position check
             // (up to "currentShutterStateTime"); a restart in that time lost the last automatic action
             if (this.statesLoaded && this.shutterSettings?.length) {
                 this.setStateAsync('shutters.currentStates', { val: JSON.stringify(this.buildCurrentStates()), ack: true })
@@ -1351,7 +1351,6 @@ class Shuttercontrol extends Adapter {
         }
         void this.setState('info.upTimeLiving', { val: this.upTimeLiving, ack: true });
         this.log.debug(`Starting up shutters living area: ${this.upTimeLiving} | debug: ${debugCnt}`);
-        this.runTask(shutterUpLiving(this, this.upTimeLiving, this.autoLivingStr as string | boolean, this.shutterSettings), 'shutterUpLiving');
 
         // ******** Set Up-Time Sleep Area ********
         switch (this.config.sleepAutomatic) {
@@ -1422,7 +1421,6 @@ class Shuttercontrol extends Adapter {
         }
         void this.setState('info.upTimeSleep', { val: this.upTimeSleep, ack: true });
         this.log.debug(`Starting up shutters sleep area: ${this.upTimeSleep} | debug ${debugCnt}`);
-        this.runTask(shutterUpSleep(this, this.upTimeSleep, this.delayUp, this.autoSleepStr as string | boolean, this.shutterSettings), 'shutterUpSleep');
 
         // ******** Set Up-Time Children Area ********
 
@@ -1495,7 +1493,6 @@ class Shuttercontrol extends Adapter {
         }
         void this.setState('info.upTimeChildren', { val: this.upTimeChildren, ack: true });
         this.log.debug(`Starting up shutters children area: ${this.upTimeChildren} | debug ${debugCnt}`);
-        this.runTask(shutterUpChildren(this, this.upTimeChildren, this.delayUpChildren, this.autoChildrenStr as string | boolean, this.shutterSettings), 'shutterUpChildren');
 
         // ******** Set Down-Time Living Area ********
         switch (this.config.livingAutomatic) {
@@ -1572,7 +1569,6 @@ class Shuttercontrol extends Adapter {
 
         void this.setState('info.downTimeLiving', { val: this.downTimeLiving, ack: true });
         this.log.debug(`Shutdown shutters living area: ${this.downTimeLiving} | debug ${debugCnt}`);
-        this.runTask(shutterDownLiving(this, this.downTimeLiving as string, this.autoLivingStr as string | boolean, this.shutterSettings), 'shutterDownLiving');
 
         // ******** Set Down-Time Children Area ******** 
         switch (this.config.childrenAutomatic) {
@@ -1645,7 +1641,6 @@ class Shuttercontrol extends Adapter {
         }
         void this.setState('info.downTimeChildren', { val: this.downTimeChildren, ack: true });
         this.log.debug(`Shutdown shutters children area: ${this.downTimeChildren} | debug ${debugCnt}`);
-        this.runTask(shutterDownChildren(this, this.downTimeChildren as string, this.delayDownChildren, this.autoChildrenStr as string | boolean, this.shutterSettings), 'shutterDownChildren');
 
         // ******** Set Down-Time Sleep Area ******** 
         switch (this.config.sleepAutomatic) {
@@ -1721,10 +1716,18 @@ class Shuttercontrol extends Adapter {
         }
         void this.setState('info.downTimeSleep', { val: this.downTimeSleep, ack: true });
         this.log.debug(`Shutdown shutters sleep area: ${this.downTimeSleep} | debug ${debugCnt}`);
+        this.delayCalc();
+
+        // the area jobs get the delays as values - plan them only after delayCalc() for the times
+        // of today, before the jobs got the delays of the previous calculation (on the first start always 0)
+        this.runTask(shutterUpLiving(this, this.upTimeLiving, this.autoLivingStr as string | boolean, this.shutterSettings), 'shutterUpLiving');
+        this.runTask(shutterUpSleep(this, this.upTimeSleep, this.delayUp, this.autoSleepStr as string | boolean, this.shutterSettings), 'shutterUpSleep');
+        this.runTask(shutterUpChildren(this, this.upTimeChildren, this.delayUpChildren, this.autoChildrenStr as string | boolean, this.shutterSettings), 'shutterUpChildren');
+        this.runTask(shutterDownLiving(this, this.downTimeLiving as string, this.autoLivingStr as string | boolean, this.shutterSettings), 'shutterDownLiving');
+        this.runTask(shutterDownChildren(this, this.downTimeChildren as string, this.delayDownChildren, this.autoChildrenStr as string | boolean, this.shutterSettings), 'shutterDownChildren');
         this.runTask(shutterDownSleep(this, this.downTimeSleep as string, this.delayDown, this.autoSleepStr as string | boolean, this.shutterSettings), 'shutterDownSleep');
         this.runTask(shutterDownLate(this, this.shutterSettings), 'shutterDownLate');
         this.runTask(shutterDownComplete(this, this.delayDown, this.shutterSettings), 'shutterDownComplete');
-        this.delayCalc();
     }
 
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1963,7 +1966,7 @@ class Shuttercontrol extends Adapter {
                             native: {},
                         });
 
-                        // @KI_HINWEIS: setObjectNotExistsAsync does not touch existing objects - objects created by older
+                        // setObjectNotExistsAsync does not touch existing objects - objects created by older
                         // versions get the current role here (only common.role, the ID and the values stay)
                         await this.updateRole(`shutters.autoUp.${objectName}`, 'switch.enable');
                         await this.updateRole(`shutters.autoDown.${objectName}`, 'switch.enable');
