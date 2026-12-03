@@ -44,7 +44,7 @@ When the adapter crashes or an other Code error happens, this error message that
 
 ## Changelog
 <!-- ### __WORK IN PROGRESS__ -->
-### __WORK IN PROGRESS__
+### 3.0.2 (2026-12-03)
 * (Schimi1983) The sun position is calculated right at the start, so temperature and light changes are handled immediately instead of only after the first 5-minute calculation (#970)
 * (Schimi1983) Object names in all adapter languages, `shutters` is a folder now and gets the missing `autoState` / `autoLevel` channels (existing objects are updated on the next start, IDs stay the same) (#972)
 * (simatec) Removed the unused message handler of the old admin tab (`sendTo` command `tab`); the React tab reads the shutters directly from the instance object
@@ -114,11 +114,6 @@ When the adapter crashes or an other Code error happens, this error message that
 * (simatec) small Bugfix
 * (simatec) Update dependabot
 * (simatec) Fix Azimut & Elevation
-
-### 2.1.0 (2026-08-18)
-* (simatec) Code Cleaning
-* (Eistee82) Add the ventilation height to the down automatics with an open window
-* (simatec) Update dependabot
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

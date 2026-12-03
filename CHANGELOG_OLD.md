@@ -1,4 +1,9 @@
 # Older changes
+## 2.1.0 (2026-08-18)
+* (simatec) Code Cleaning
+* (Eistee82) Add the ventilation height to the down automatics with an open window
+* (simatec) Update dependabot
+
 ## 2.0.12 (2026-02-21)
 * (simatec) License updated
 * (simatec) Update dependabot
