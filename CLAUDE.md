@@ -51,3 +51,4 @@ Instructions for working on ioBroker.shuttercontrol (automatic shutter control a
 - Do not cache state values across a wait (`adapter.delay`, drive delay): a run of the sun protection can take minutes, so sensor values must be read again after each wait.
 - Light sensor changes within 2 minutes of the last handled one are ignored; `this.elevation` is undefined until the first sun position calculation.
 - `io-package.json`: on an update js-controller only adds or overwrites attributes of `common` in existing instance objects. To change a flag for existing installations, set it explicitly (e.g. `"messagebox": false`) instead of removing it.
+- `instanceObjects`: js-controller keeps the type and the name of existing objects, `updateInstanceObjects()` in `main.ts` creates missing ones and updates the type (and the name while it is still a plain string) on start.
