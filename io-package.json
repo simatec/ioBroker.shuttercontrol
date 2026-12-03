@@ -343,9 +343,21 @@
   "instanceObjects": [
     {
       "_id": "shutters",
-      "type": "channel",
+      "type": "folder",
       "common": {
-        "name": "Control shutters"
+        "name": {
+          "en": "Shutters",
+          "de": "Rollläden",
+          "ru": "Рольставни",
+          "pt": "Persianas",
+          "nl": "Rolluiken",
+          "fr": "Volets roulants",
+          "it": "Tapparelle",
+          "es": "Persianas",
+          "pl": "Rolety",
+          "uk": "Ролети",
+          "zh-cn": "卷帘"
+        }
       },
       "native": {}
     },
@@ -353,7 +365,19 @@
       "_id": "shutters.autoUp",
       "type": "channel",
       "common": {
-        "name": "Control shutter automatic up"
+        "name": {
+          "en": "Automatic up",
+          "de": "Automatisch hoch",
+          "ru": "Автоматический подъём",
+          "pt": "Subida automática",
+          "nl": "Automatisch omhoog",
+          "fr": "Montée automatique",
+          "it": "Salita automatica",
+          "es": "Subida automática",
+          "pl": "Automatyczne podnoszenie",
+          "uk": "Автоматичний підйом",
+          "zh-cn": "自动上升"
+        }
       },
       "native": {}
     },
@@ -361,7 +385,19 @@
       "_id": "shutters.autoDown",
       "type": "channel",
       "common": {
-        "name": "Control shutter automatic down"
+        "name": {
+          "en": "Automatic down",
+          "de": "Automatisch runter",
+          "ru": "Автоматическое опускание",
+          "pt": "Descida automática",
+          "nl": "Automatisch omlaag",
+          "fr": "Descente automatique",
+          "it": "Discesa automatica",
+          "es": "Bajada automática",
+          "pl": "Automatyczne opuszczanie",
+          "uk": "Автоматичне опускання",
+          "zh-cn": "自动下降"
+        }
       },
       "native": {}
     },
@@ -369,7 +405,59 @@
       "_id": "shutters.autoSun",
       "type": "channel",
       "common": {
-        "name": "Control shutter automatic sunprotect"
+        "name": {
+          "en": "Automatic sun protection",
+          "de": "Automatischer Sonnenschutz",
+          "ru": "Автоматическая защита от солнца",
+          "pt": "Proteção solar automática",
+          "nl": "Automatische zonwering",
+          "fr": "Protection solaire automatique",
+          "it": "Protezione solare automatica",
+          "es": "Protección solar automática",
+          "pl": "Automatyczna ochrona przed słońcem",
+          "uk": "Автоматичний захист від сонця",
+          "zh-cn": "自动遮阳"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "shutters.autoState",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Last automatic action",
+          "de": "Letzte automatische Aktion",
+          "ru": "Последнее автоматическое действие",
+          "pt": "Última ação automática",
+          "nl": "Laatste automatische actie",
+          "fr": "Dernière action automatique",
+          "it": "Ultima azione automatica",
+          "es": "Última acción automática",
+          "pl": "Ostatnia automatyczna akcja",
+          "uk": "Остання автоматична дія",
+          "zh-cn": "最后一次自动操作"
+        }
+      },
+      "native": {}
+    },
+    {
+      "_id": "shutters.autoLevel",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Position set by the automation",
+          "de": "Von der Automatik gesetzte Position",
+          "ru": "Положение, заданное автоматикой",
+          "pt": "Posição definida pela automação",
+          "nl": "Door de automatisering ingestelde positie",
+          "fr": "Position définie par l'automatisme",
+          "it": "Posizione impostata dall'automazione",
+          "es": "Posición fijada por la automatización",
+          "pl": "Pozycja ustawiona przez automatykę",
+          "uk": "Положення, задане автоматикою",
+          "zh-cn": "自动设置的位置"
+        }
       },
       "native": {}
     },
@@ -378,7 +466,19 @@
       "type": "state",
       "common": {
         "role": "json",
-        "name": "current shutter states",
+        "name": {
+          "en": "Current shutter states",
+          "de": "Aktuelle Zustände der Rollläden",
+          "ru": "Текущие состояния рольставен",
+          "pt": "Estados atuais das persianas",
+          "nl": "Huidige status van de rolluiken",
+          "fr": "États actuels des volets",
+          "it": "Stati attuali delle tapparelle",
+          "es": "Estados actuales de las persianas",
+          "pl": "Aktualne stany rolet",
+          "uk": "Поточні стани ролет",
+          "zh-cn": "卷帘当前状态"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -390,7 +490,19 @@
       "_id": "info",
       "type": "channel",
       "common": {
-        "name": "Info Logs"
+        "name": {
+          "en": "Information",
+          "de": "Informationen",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
+        }
       },
       "native": {}
     },
@@ -398,7 +510,19 @@
       "_id": "control",
       "type": "channel",
       "common": {
-        "name": "Control Buttons"
+        "name": {
+          "en": "Control",
+          "de": "Steuerung",
+          "ru": "Управление",
+          "pt": "Controle",
+          "nl": "Bediening",
+          "fr": "Commande",
+          "it": "Controllo",
+          "es": "Control",
+          "pl": "Sterowanie",
+          "uk": "Керування",
+          "zh-cn": "控制"
+        }
       },
       "native": {}
     },
@@ -407,7 +531,19 @@
       "type": "state",
       "common": {
         "role": "switch",
-        "name": "Holiday",
+        "name": {
+          "en": "Holiday",
+          "de": "Feiertag / Urlaub",
+          "ru": "Праздник / отпуск",
+          "pt": "Feriado / férias",
+          "nl": "Feestdag / vakantie",
+          "fr": "Jour férié / vacances",
+          "it": "Festivo / vacanza",
+          "es": "Festivo / vacaciones",
+          "pl": "Święto / urlop",
+          "uk": "Свято / відпустка",
+          "zh-cn": "节假日 / 假期"
+        },
         "type": "boolean",
         "read": true,
         "write": true,
@@ -420,7 +556,19 @@
       "type": "state",
       "common": {
         "role": "switch",
-        "name": "Schoolfree",
+        "name": {
+          "en": "School holidays",
+          "de": "Schulfrei",
+          "ru": "Школьные каникулы",
+          "pt": "Férias escolares",
+          "nl": "Schoolvakantie",
+          "fr": "Vacances scolaires",
+          "it": "Vacanze scolastiche",
+          "es": "Vacaciones escolares",
+          "pl": "Ferie szkolne",
+          "uk": "Шкільні канікули",
+          "zh-cn": "学校假期"
+        },
         "type": "boolean",
         "read": true,
         "write": true,
@@ -433,7 +581,19 @@
       "type": "state",
       "common": {
         "role": "switch",
-        "name": "Christmas mode",
+        "name": {
+          "en": "Christmas mode",
+          "de": "Weihnachtsmodus",
+          "ru": "Рождественский режим",
+          "pt": "Modo de Natal",
+          "nl": "Kerstmodus",
+          "fr": "Mode Noël",
+          "it": "Modalità Natale",
+          "es": "Modo Navidad",
+          "pl": "Tryb świąteczny",
+          "uk": "Різдвяний режим",
+          "zh-cn": "圣诞模式"
+        },
         "desc": "Follows the configured christmas period, can be switched manually",
         "type": "boolean",
         "read": true,
@@ -447,7 +607,19 @@
       "type": "state",
       "common": {
         "role": "switch",
-        "name": "Auto / Manu Living Area",
+        "name": {
+          "en": "Automatic mode living area",
+          "de": "Automatik Wohnbereich",
+          "ru": "Автоматический режим жилой зоны",
+          "pt": "Modo automático área de estar",
+          "nl": "Automatische modus woongedeelte",
+          "fr": "Mode automatique zone de séjour",
+          "it": "Modalità automatica zona giorno",
+          "es": "Modo automático zona de estar",
+          "pl": "Tryb automatyczny strefy dziennej",
+          "uk": "Автоматичний режим житлової зони",
+          "zh-cn": "客厅区域自动模式"
+        },
         "type": "boolean",
         "read": true,
         "write": true,
@@ -460,7 +632,19 @@
       "type": "state",
       "common": {
         "role": "switch",
-        "name": "Auto / Manu Sleep Area",
+        "name": {
+          "en": "Automatic mode sleep area",
+          "de": "Automatik Schlafbereich",
+          "ru": "Автоматический режим спальной зоны",
+          "pt": "Modo automático área de dormir",
+          "nl": "Automatische modus slaapgedeelte",
+          "fr": "Mode automatique zone nuit",
+          "it": "Modalità automatica zona notte",
+          "es": "Modo automático zona de dormir",
+          "pl": "Tryb automatyczny strefy sypialnej",
+          "uk": "Автоматичний режим спальної зони",
+          "zh-cn": "卧室区域自动模式"
+        },
         "type": "boolean",
         "read": true,
         "write": true,
@@ -473,7 +657,19 @@
       "type": "state",
       "common": {
         "role": "switch",
-        "name": "Auto / Manu Children Area",
+        "name": {
+          "en": "Automatic mode children area",
+          "de": "Automatik Kinderbereich",
+          "ru": "Автоматический режим детской зоны",
+          "pt": "Modo automático área infantil",
+          "nl": "Automatische modus kindergedeelte",
+          "fr": "Mode automatique zone enfants",
+          "it": "Modalità automatica zona bambini",
+          "es": "Modo automático zona infantil",
+          "pl": "Tryb automatyczny strefy dziecięcej",
+          "uk": "Автоматичний режим дитячої зони",
+          "zh-cn": "儿童区域自动模式"
+        },
         "type": "boolean",
         "read": true,
         "write": true,
@@ -486,7 +682,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "close all Shutter",
+        "name": {
+          "en": "Close all shutters",
+          "de": "Alle Rollläden schließen",
+          "ru": "Закрыть все рольставни",
+          "pt": "Fechar todas as persianas",
+          "nl": "Alle rolluiken sluiten",
+          "fr": "Fermer tous les volets",
+          "it": "Chiudi tutte le tapparelle",
+          "es": "Cerrar todas las persianas",
+          "pl": "Zamknij wszystkie rolety",
+          "uk": "Закрити всі ролети",
+          "zh-cn": "关闭所有卷帘"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -508,7 +716,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "open all Shutter",
+        "name": {
+          "en": "Open all shutters",
+          "de": "Alle Rollläden öffnen",
+          "ru": "Открыть все рольставни",
+          "pt": "Abrir todas as persianas",
+          "nl": "Alle rolluiken openen",
+          "fr": "Ouvrir tous les volets",
+          "it": "Apri tutte le tapparelle",
+          "es": "Abrir todas las persianas",
+          "pl": "Otwórz wszystkie rolety",
+          "uk": "Відкрити всі ролети",
+          "zh-cn": "打开所有卷帘"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -530,7 +750,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "close Shutter from Living area",
+        "name": {
+          "en": "Close shutters of the living area",
+          "de": "Rollläden Wohnbereich schließen",
+          "ru": "Закрыть рольставни жилой зоны",
+          "pt": "Fechar persianas da área de estar",
+          "nl": "Rolluiken woongedeelte sluiten",
+          "fr": "Fermer les volets de la zone de séjour",
+          "it": "Chiudi le tapparelle della zona giorno",
+          "es": "Cerrar persianas de la zona de estar",
+          "pl": "Zamknij rolety strefy dziennej",
+          "uk": "Закрити ролети житлової зони",
+          "zh-cn": "关闭客厅区域卷帘"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -552,7 +784,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "open Shutter from Living area",
+        "name": {
+          "en": "Open shutters of the living area",
+          "de": "Rollläden Wohnbereich öffnen",
+          "ru": "Открыть рольставни жилой зоны",
+          "pt": "Abrir persianas da área de estar",
+          "nl": "Rolluiken woongedeelte openen",
+          "fr": "Ouvrir les volets de la zone de séjour",
+          "it": "Apri le tapparelle della zona giorno",
+          "es": "Abrir persianas de la zona de estar",
+          "pl": "Otwórz rolety strefy dziennej",
+          "uk": "Відкрити ролети житлової зони",
+          "zh-cn": "打开客厅区域卷帘"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -574,7 +818,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "close Shutter from Sleep area",
+        "name": {
+          "en": "Close shutters of the sleep area",
+          "de": "Rollläden Schlafbereich schließen",
+          "ru": "Закрыть рольставни спальной зоны",
+          "pt": "Fechar persianas da área de dormir",
+          "nl": "Rolluiken slaapgedeelte sluiten",
+          "fr": "Fermer les volets de la zone nuit",
+          "it": "Chiudi le tapparelle della zona notte",
+          "es": "Cerrar persianas de la zona de dormir",
+          "pl": "Zamknij rolety strefy sypialnej",
+          "uk": "Закрити ролети спальної зони",
+          "zh-cn": "关闭卧室区域卷帘"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -596,7 +852,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "open Shutter from Sleep area",
+        "name": {
+          "en": "Open shutters of the sleep area",
+          "de": "Rollläden Schlafbereich öffnen",
+          "ru": "Открыть рольставни спальной зоны",
+          "pt": "Abrir persianas da área de dormir",
+          "nl": "Rolluiken slaapgedeelte openen",
+          "fr": "Ouvrir les volets de la zone nuit",
+          "it": "Apri le tapparelle della zona notte",
+          "es": "Abrir persianas de la zona de dormir",
+          "pl": "Otwórz rolety strefy sypialnej",
+          "uk": "Відкрити ролети спальної зони",
+          "zh-cn": "打开卧室区域卷帘"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -618,7 +886,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "close Shutter from Children area",
+        "name": {
+          "en": "Close shutters of the children area",
+          "de": "Rollläden Kinderbereich schließen",
+          "ru": "Закрыть рольставни детской зоны",
+          "pt": "Fechar persianas da área infantil",
+          "nl": "Rolluiken kindergedeelte sluiten",
+          "fr": "Fermer les volets de la zone enfants",
+          "it": "Chiudi le tapparelle della zona bambini",
+          "es": "Cerrar persianas de la zona infantil",
+          "pl": "Zamknij rolety strefy dziecięcej",
+          "uk": "Закрити ролети дитячої зони",
+          "zh-cn": "关闭儿童区域卷帘"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -640,7 +920,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "open Shutter from Children area",
+        "name": {
+          "en": "Open shutters of the children area",
+          "de": "Rollläden Kinderbereich öffnen",
+          "ru": "Открыть рольставни детской зоны",
+          "pt": "Abrir persianas da área infantil",
+          "nl": "Rolluiken kindergedeelte openen",
+          "fr": "Ouvrir les volets de la zone enfants",
+          "it": "Apri le tapparelle della zona bambini",
+          "es": "Abrir persianas de la zona infantil",
+          "pl": "Otwórz rolety strefy dziecięcej",
+          "uk": "Відкрити ролети дитячої зони",
+          "zh-cn": "打开儿童区域卷帘"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -662,7 +954,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "close Shutter for sun protect",
+        "name": {
+          "en": "Sun protection for all shutters",
+          "de": "Sonnenschutz für alle Rollläden",
+          "ru": "Защита от солнца для всех рольставен",
+          "pt": "Proteção solar para todas as persianas",
+          "nl": "Zonwering voor alle rolluiken",
+          "fr": "Protection solaire pour tous les volets",
+          "it": "Protezione solare per tutte le tapparelle",
+          "es": "Protección solar para todas las persianas",
+          "pl": "Ochrona przed słońcem dla wszystkich rolet",
+          "uk": "Захист від сонця для всіх ролет",
+          "zh-cn": "所有卷帘遮阳"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -684,7 +988,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "close Sleep Shutter for sun protect",
+        "name": {
+          "en": "Sun protection sleep area",
+          "de": "Sonnenschutz Schlafbereich",
+          "ru": "Защита от солнца спальной зоны",
+          "pt": "Proteção solar área de dormir",
+          "nl": "Zonwering slaapgedeelte",
+          "fr": "Protection solaire zone nuit",
+          "it": "Protezione solare zona notte",
+          "es": "Protección solar zona de dormir",
+          "pl": "Ochrona przed słońcem strefy sypialnej",
+          "uk": "Захист від сонця спальної зони",
+          "zh-cn": "卧室区域遮阳"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -706,7 +1022,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "close Living Shutter for sun protect",
+        "name": {
+          "en": "Sun protection living area",
+          "de": "Sonnenschutz Wohnbereich",
+          "ru": "Защита от солнца жилой зоны",
+          "pt": "Proteção solar área de estar",
+          "nl": "Zonwering woongedeelte",
+          "fr": "Protection solaire zone de séjour",
+          "it": "Protezione solare zona giorno",
+          "es": "Protección solar zona de estar",
+          "pl": "Ochrona przed słońcem strefy dziennej",
+          "uk": "Захист від сонця житлової зони",
+          "zh-cn": "客厅区域遮阳"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -728,7 +1056,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "close Children Shutter for sun protect",
+        "name": {
+          "en": "Sun protection children area",
+          "de": "Sonnenschutz Kinderbereich",
+          "ru": "Защита от солнца детской зоны",
+          "pt": "Proteção solar área infantil",
+          "nl": "Zonwering kindergedeelte",
+          "fr": "Protection solaire zone enfants",
+          "it": "Protezione solare zona bambini",
+          "es": "Protección solar zona infantil",
+          "pl": "Ochrona przed słońcem strefy dziecięcej",
+          "uk": "Захист від сонця дитячої зони",
+          "zh-cn": "儿童区域遮阳"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -750,7 +1090,19 @@
       "type": "state",
       "common": {
         "role": "button",
-        "name": "set all Shutter to Auto Mode",
+        "name": {
+          "en": "Set all shutters to automatic mode",
+          "de": "Alle Rollläden auf Automatik",
+          "ru": "Перевести все рольставни в автоматический режим",
+          "pt": "Colocar todas as persianas em modo automático",
+          "nl": "Alle rolluiken op automatisch",
+          "fr": "Mettre tous les volets en mode automatique",
+          "it": "Imposta tutte le tapparelle in automatico",
+          "es": "Poner todas las persianas en modo automático",
+          "pl": "Ustaw wszystkie rolety w tryb automatyczny",
+          "uk": "Перевести всі ролети в автоматичний режим",
+          "zh-cn": "所有卷帘设为自动模式"
+        },
         "type": "boolean",
         "read": false,
         "write": true,
@@ -772,7 +1124,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "Up Time Sleep Area",
+        "name": {
+          "en": "Up time sleep area",
+          "de": "Hochfahrzeit Schlafbereich",
+          "ru": "Время подъёма спальной зоны",
+          "pt": "Hora de subida área de dormir",
+          "nl": "Tijd omhoog slaapgedeelte",
+          "fr": "Heure de montée zone nuit",
+          "it": "Orario di salita zona notte",
+          "es": "Hora de subida zona de dormir",
+          "pl": "Godzina podnoszenia strefy sypialnej",
+          "uk": "Час підйому спальної зони",
+          "zh-cn": "卧室区域上升时间"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -785,7 +1149,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "Up Time Children Area",
+        "name": {
+          "en": "Up time children area",
+          "de": "Hochfahrzeit Kinderbereich",
+          "ru": "Время подъёма детской зоны",
+          "pt": "Hora de subida área infantil",
+          "nl": "Tijd omhoog kindergedeelte",
+          "fr": "Heure de montée zone enfants",
+          "it": "Orario di salita zona bambini",
+          "es": "Hora de subida zona infantil",
+          "pl": "Godzina podnoszenia strefy dziecięcej",
+          "uk": "Час підйому дитячої зони",
+          "zh-cn": "儿童区域上升时间"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -798,7 +1174,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "Up Time Living Area",
+        "name": {
+          "en": "Up time living area",
+          "de": "Hochfahrzeit Wohnbereich",
+          "ru": "Время подъёма жилой зоны",
+          "pt": "Hora de subida área de estar",
+          "nl": "Tijd omhoog woongedeelte",
+          "fr": "Heure de montée zone de séjour",
+          "it": "Orario di salita zona giorno",
+          "es": "Hora de subida zona de estar",
+          "pl": "Godzina podnoszenia strefy dziennej",
+          "uk": "Час підйому житлової зони",
+          "zh-cn": "客厅区域上升时间"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -811,7 +1199,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "down Time Sleep Area",
+        "name": {
+          "en": "Down time sleep area",
+          "de": "Runterfahrzeit Schlafbereich",
+          "ru": "Время опускания спальной зоны",
+          "pt": "Hora de descida área de dormir",
+          "nl": "Tijd omlaag slaapgedeelte",
+          "fr": "Heure de descente zone nuit",
+          "it": "Orario di discesa zona notte",
+          "es": "Hora de bajada zona de dormir",
+          "pl": "Godzina opuszczania strefy sypialnej",
+          "uk": "Час опускання спальної зони",
+          "zh-cn": "卧室区域下降时间"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -824,7 +1224,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "down Time Children Area",
+        "name": {
+          "en": "Down time children area",
+          "de": "Runterfahrzeit Kinderbereich",
+          "ru": "Время опускания детской зоны",
+          "pt": "Hora de descida área infantil",
+          "nl": "Tijd omlaag kindergedeelte",
+          "fr": "Heure de descente zone enfants",
+          "it": "Orario di discesa zona bambini",
+          "es": "Hora de bajada zona infantil",
+          "pl": "Godzina opuszczania strefy dziecięcej",
+          "uk": "Час опускання дитячої зони",
+          "zh-cn": "儿童区域下降时间"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -837,7 +1249,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "down Time Living Area",
+        "name": {
+          "en": "Down time living area",
+          "de": "Runterfahrzeit Wohnbereich",
+          "ru": "Время опускания жилой зоны",
+          "pt": "Hora de descida área de estar",
+          "nl": "Tijd omlaag woongedeelte",
+          "fr": "Heure de descente zone de séjour",
+          "it": "Orario di discesa zona giorno",
+          "es": "Hora de bajada zona de estar",
+          "pl": "Godzina opuszczania strefy dziennej",
+          "uk": "Час опускання житлової зони",
+          "zh-cn": "客厅区域下降时间"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -850,7 +1274,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "Sunrise Time",
+        "name": {
+          "en": "Sunrise",
+          "de": "Sonnenaufgang",
+          "ru": "Восход солнца",
+          "pt": "Nascer do sol",
+          "nl": "Zonsopgang",
+          "fr": "Lever du soleil",
+          "it": "Alba",
+          "es": "Amanecer",
+          "pl": "Wschód słońca",
+          "uk": "Схід сонця",
+          "zh-cn": "日出"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -863,7 +1299,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "Sunset Time",
+        "name": {
+          "en": "Sunset",
+          "de": "Sonnenuntergang",
+          "ru": "Закат солнца",
+          "pt": "Pôr do sol",
+          "nl": "Zonsondergang",
+          "fr": "Coucher du soleil",
+          "it": "Tramonto",
+          "es": "Atardecer",
+          "pl": "Zachód słońca",
+          "uk": "Захід сонця",
+          "zh-cn": "日落"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -876,7 +1324,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "Goldenhour Time",
+        "name": {
+          "en": "Golden hour",
+          "de": "Goldene Stunde",
+          "ru": "Золотой час",
+          "pt": "Hora dourada",
+          "nl": "Gouden uur",
+          "fr": "Heure dorée",
+          "it": "Ora d'oro",
+          "es": "Hora dorada",
+          "pl": "Złota godzina",
+          "uk": "Золота година",
+          "zh-cn": "黄金时刻"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -889,7 +1349,19 @@
       "type": "state",
       "common": {
         "role": "text",
-        "name": "Goldenhour end Time",
+        "name": {
+          "en": "End of golden hour",
+          "de": "Ende goldene Stunde",
+          "ru": "Конец золотого часа",
+          "pt": "Fim da hora dourada",
+          "nl": "Einde gouden uur",
+          "fr": "Fin de l'heure dorée",
+          "it": "Fine dell'ora d'oro",
+          "es": "Fin de la hora dorada",
+          "pl": "Koniec złotej godziny",
+          "uk": "Кінець золотої години",
+          "zh-cn": "黄金时刻结束"
+        },
         "type": "string",
         "read": true,
         "write": false,
@@ -902,7 +1374,19 @@
       "type": "state",
       "common": {
         "role": "value.sun.elevation",
-        "name": "current Elevation",
+        "name": {
+          "en": "Current sun elevation",
+          "de": "Aktuelle Sonnenhöhe",
+          "ru": "Текущая высота солнца",
+          "pt": "Elevação solar atual",
+          "nl": "Huidige zonnehoogte",
+          "fr": "Élévation actuelle du soleil",
+          "it": "Elevazione solare attuale",
+          "es": "Elevación solar actual",
+          "pl": "Aktualna wysokość słońca",
+          "uk": "Поточна висота сонця",
+          "zh-cn": "当前太阳高度角"
+        },
         "type": "number",
         "unit": "°",
         "read": true,
@@ -916,7 +1400,19 @@
       "type": "state",
       "common": {
         "role": "value.sun.azimuth",
-        "name": "current Azimut",
+        "name": {
+          "en": "Current sun azimuth",
+          "de": "Aktueller Sonnenstand (Azimut)",
+          "ru": "Текущий азимут солнца",
+          "pt": "Azimute solar atual",
+          "nl": "Huidig zonneazimut",
+          "fr": "Azimut actuel du soleil",
+          "it": "Azimut solare attuale",
+          "es": "Azimut solar actual",
+          "pl": "Aktualny azymut słońca",
+          "uk": "Поточний азимут сонця",
+          "zh-cn": "当前太阳方位角"
+        },
         "type": "number",
         "unit": "°",
         "read": true,
@@ -930,7 +1426,19 @@
       "type": "state",
       "common": {
         "role": "indicator",
-        "name": "Christmas period active",
+        "name": {
+          "en": "Christmas period active",
+          "de": "Weihnachtszeit aktiv",
+          "ru": "Рождественский период активен",
+          "pt": "Período de Natal ativo",
+          "nl": "Kerstperiode actief",
+          "fr": "Période de Noël active",
+          "it": "Periodo natalizio attivo",
+          "es": "Periodo navideño activo",
+          "pl": "Okres świąteczny aktywny",
+          "uk": "Різдвяний період активний",
+          "zh-cn": "圣诞期间已激活"
+        },
         "type": "boolean",
         "read": true,
         "write": false,

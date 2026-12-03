@@ -560,6 +560,14 @@ tests.integration(path.join(__dirname, '..'), {
                     common: { name: 'old', role: 'indicator', type: 'string', read: true, write: false },
                     native: {},
                 });
+                // objects of an older version: shutters was a channel, English-only names, no autoState/autoLevel channel
+                await setObject(`${NS}.shutters`, { type: 'channel', common: { name: 'Control shutters' }, native: {} });
+                await setObject(`${NS}.control.closeAll`, {
+                    type: 'state',
+                    common: { name: 'close all Shutter', role: 'button', type: 'boolean', read: false, write: true },
+                    native: {},
+                });
+                await new Promise(resolve => harness.objects.delObject(`${NS}.shutters.autoState`, () => resolve()));
                 await harness.startAdapterAndWait();
 
                 // all objects of the shutters are created (createShutter)
@@ -581,6 +589,18 @@ tests.integration(path.join(__dirname, '..'), {
                     assert.strictEqual(await val(`${NS}.shutters.autoSun.${SH[k].dev}`), true);
                     assert.strictEqual(await val(`${NS}.shutters.autoState.${SH[k].dev}`), 'none');
                 }
+                // objects of older versions get the new type and names on start (updateInstanceObjects)
+                await waitFor(async () => (await getObject(`${NS}.shutters`)).type === 'folder', 10000, 200);
+                const folder = await getObject(`${NS}.shutters`);
+                assert.strictEqual(folder.type, 'folder');
+                assert.strictEqual(folder.common.name.de, 'Rollläden');
+                const autoStateChannel = await getObject(`${NS}.shutters.autoState`);
+                assert.ok(autoStateChannel, 'channel shutters.autoState missing');
+                assert.strictEqual(autoStateChannel.type, 'channel');
+                const closeAll = await getObject(`${NS}.control.closeAll`);
+                assert.strictEqual(closeAll.common.name.en, 'Close all shutters');
+                assert.strictEqual(closeAll.common.role, 'button', 'role stays');
+                assert.strictEqual(closeAll.common.read, false, 'other properties stay');
                 // keep the sun protection off until the sun protection test
                 for (const k of Object.keys(SH)) {
                     await setState(`${NS}.shutters.autoSun.${SH[k].dev}`, false, true);
