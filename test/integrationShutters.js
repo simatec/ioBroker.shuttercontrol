@@ -1098,6 +1098,35 @@ tests.integration(path.join(__dirname, '..'), {
             });
 
             let savedStates;
+            it('sun protection right after a restart, before the first 5-minute sun position calculation', async function () {
+                this.timeout(300000);
+                // the 5-minute job must not run between the restart and the sensor change: restart shortly after a tick
+                const msToTick = () => 300000 - (Date.now() % 300000);
+                if (msToTick() < 120000) {
+                    await wait(msToTick() + 5000);
+                }
+                await allUp();
+                await settle();
+                await harness.stopAdapter();
+                await restartAdapter();
+                const nextTick = Date.now() + msToTick();
+
+                await setState(`${NS}.shutters.autoSun.${SH.living.dev}`, true, true);
+                await setState(DEV.tOut, 30, true);
+                await setState(DEV.tIn, 25, true);
+                await expectLevels({ living: 30 }, 30000);
+                assert.ok(Date.now() < nextTick, 'the shutter was only driven after the first 5-minute calculation');
+                await expectAutoStates({ living: 'sunProtect' });
+                await settle();
+
+                await setState(DEV.tIn, 20, true);
+                await expectLevels({ living: 100 }, 30000);
+                await settle();
+                await setState(`${NS}.shutters.autoSun.${SH.living.dev}`, false, true);
+                await setState(DEV.tOut, 10, true);
+                assert.deepStrictEqual(errorLogs(), []);
+            });
+
             it('restart: shutters.currentStates persisted and restored', async function () {
                 this.timeout(240000);
                 // a defined state: living in manual mode at 60, children down
@@ -1114,7 +1143,7 @@ tests.integration(path.join(__dirname, '..'), {
                 const stopTime = Date.now() - t0;
                 console.log(`    adapter stopped in ${stopTime} ms, exit: ${harness.adapterExit}`);
                 assert.ok(stopTime < 15000, `stop took ${stopTime} ms`);
-                assert.strictEqual(harness.getLogs().filter(l => /cleaned everything up/.test(l.message)).length, 1, 'onUnload not called');
+                assert.strictEqual(harness.getLogs().filter(l => /cleaned everything up/.test(l.message)).length, 2, 'onUnload not called');
                 assert.deepStrictEqual(errorLogs(), []);
 
                 await restartAdapter();
@@ -1178,7 +1207,7 @@ tests.integration(path.join(__dirname, '..'), {
                 const stopTime = Date.now() - t0;
                 console.log(`    adapter stopped in ${stopTime} ms, exit: ${harness.adapterExit}`);
                 assert.ok(stopTime < 15000, `stop took ${stopTime} ms`);
-                assert.strictEqual(harness.getLogs().filter(l => /cleaned everything up/.test(l.message)).length, 4, 'onUnload not called');
+                assert.strictEqual(harness.getLogs().filter(l => /cleaned everything up/.test(l.message)).length, 5, 'onUnload not called');
                 const errs = errorLogs();
                 const warns = warnLogs();
                 if (warns.length) {
