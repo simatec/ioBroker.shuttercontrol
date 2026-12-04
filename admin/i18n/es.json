@@ -238,5 +238,9 @@
     "wind2": "Nivel de viento 2",
     "xmas settings": "Configuración de Navidad",
     "empty: global value": "vacío: valor global",
-    "Default for new shutters and for shutters without own value": "Valor predeterminado para persianas nuevas y para persianas sin valor propio"
+    "Default for new shutters and for shutters without own value": "Valor predeterminado para persianas nuevas y para persianas sin valor propio",
+    "Apply global values to all shutters": "Aplicar los valores globales a todas las persianas",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Los valores de luminosidad de las %s persianas se ajustan a %s lux (cerrar) y %s lux (abrir). Los valores propios de las persianas se sobrescriben.",
+    "Apply": "Aplicar",
+    "%s shutters changed - please save the configuration": "%s persianas modificadas - guarde la configuración"
 }

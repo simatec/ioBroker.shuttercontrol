@@ -269,6 +269,8 @@ beim Punkt **Art der Steuerung für schließen (bzw. öffnen) des Rollladens**, 
 
 **Helligkeitswert für das öffnen mit Helligkeitssensor** *Helligkeitswert, ab dem die Rolläden geöffnet werden sollen. Standardwert für neue Rollläden und für Rollläden ohne eigenen Wert.*
 
+**Globale Werte auf alle Rollläden übertragen** *Setzt die Helligkeitswerte für das Schließen und Öffnen aller Rollläden auf die beiden Werte oben. Eigene Werte der Rollläden werden dabei überschrieben. Die Änderung wird erst mit dem Speichern der Konfiguration übernommen.*
+
 **Objekt-ID des Helligkeitssensors** *Der Verweis auf den Helligkeitssensor, z.B. von einer Wetterstation oder von einem Bewegungsmelder im Außenbereich oder separaten Helligkeitssensor*
 
 > :point_right: Der Helligkeitssensor öffnet nur Rollläden, die für die Nacht geschlossen sind (von der Automatik geschlossen oder morgens noch zu).

@@ -107,5 +107,9 @@
     "XmasLevel": "Рівень затвора в різдвяний час",
     "Brightness value for up with lightsensor": "Значення яскравості для відчинення за допомогою датчика освітленості",
     "Brightness value for down with lightsensor": "Значення яскравості для закриття за допомогою датчика освітленості",
-    "empty: global value": "порожньо: глобальне значення"
+    "empty: global value": "порожньо: глобальне значення",
+    "Apply global values to all shutters": "Застосувати глобальні значення до всіх ролет",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Значення яскравості всіх %s ролет встановлюються на %s лк (закриття) і %s лк (відкриття). Власні значення ролет перезаписуються.",
+    "Apply": "Застосувати",
+    "%s shutters changed - please save the configuration": "Змінено ролет: %s - збережіть конфігурацію"
 }

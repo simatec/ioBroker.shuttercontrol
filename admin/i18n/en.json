@@ -238,5 +238,9 @@
     "wind2": "Wind level 2",
     "xmas settings": "Xmas settings",
     "empty: global value": "empty: global value",
-    "Default for new shutters and for shutters without own value": "Default for new shutters and for shutters without own value"
+    "Default for new shutters and for shutters without own value": "Default for new shutters and for shutters without own value",
+    "Apply global values to all shutters": "Apply global values to all shutters",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.",
+    "Apply": "Apply",
+    "%s shutters changed - please save the configuration": "%s shutters changed - please save the configuration"
 }

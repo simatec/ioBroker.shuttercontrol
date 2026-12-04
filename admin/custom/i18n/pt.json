@@ -107,5 +107,9 @@
     "XmasLevel": "Nível do obturador de rolo na época do Natal",
     "Brightness value for up with lightsensor": "Valor de brilho para abertura com sensor de brilho",
     "Brightness value for down with lightsensor": "Valor de brilho para fechar com sensor de brilho",
-    "empty: global value": "vazio: valor global"
+    "empty: global value": "vazio: valor global",
+    "Apply global values to all shutters": "Aplicar os valores globais a todas as persianas",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Os valores de luminosidade de todas as %s persianas são definidos para %s lux (fechar) e %s lux (abrir). Os valores próprios das persianas são substituídos.",
+    "Apply": "Aplicar",
+    "%s shutters changed - please save the configuration": "%s persianas alteradas - guarde a configuração"
 }

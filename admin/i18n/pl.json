@@ -238,5 +238,9 @@
     "wind2": "Poziom wiatru 2",
     "xmas settings": "Ustawienia świąteczne",
     "empty: global value": "puste: wartość globalna",
-    "Default for new shutters and for shutters without own value": "Wartość domyślna dla nowych rolet i dla rolet bez własnej wartości"
+    "Default for new shutters and for shutters without own value": "Wartość domyślna dla nowych rolet i dla rolet bez własnej wartości",
+    "Apply global values to all shutters": "Zastosuj wartości globalne do wszystkich rolet",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Wartości jasności wszystkich %s rolet zostaną ustawione na %s lux (zamykanie) i %s lux (otwieranie). Własne wartości rolet zostaną nadpisane.",
+    "Apply": "Zastosuj",
+    "%s shutters changed - please save the configuration": "Zmieniono %s rolet - zapisz konfigurację"
 }

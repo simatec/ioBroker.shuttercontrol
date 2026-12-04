@@ -238,5 +238,9 @@
     "wind2": "Windniveau 2",
     "xmas settings": "Xmas instellingen",
     "empty: global value": "leeg: globale waarde",
-    "Default for new shutters and for shutters without own value": "Standaardwaarde voor nieuwe rolluiken en voor rolluiken zonder eigen waarde"
+    "Default for new shutters and for shutters without own value": "Standaardwaarde voor nieuwe rolluiken en voor rolluiken zonder eigen waarde",
+    "Apply global values to all shutters": "Globale waarden op alle rolluiken toepassen",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "De helderheidswaarden van alle %s rolluiken worden ingesteld op %s lux (sluiten) en %s lux (openen). Eigen waarden van de rolluiken worden overschreven.",
+    "Apply": "Toepassen",
+    "%s shutters changed - please save the configuration": "%s rolluiken gewijzigd - sla de configuratie op"
 }

@@ -238,5 +238,9 @@
     "wind2": "Windstufe 2",
     "xmas settings": "Weihnachtseinstellungen",
     "empty: global value": "leer: globaler Wert",
-    "Default for new shutters and for shutters without own value": "Standardwert für neue Rollläden und für Rollläden ohne eigenen Wert"
+    "Default for new shutters and for shutters without own value": "Standardwert für neue Rollläden und für Rollläden ohne eigenen Wert",
+    "Apply global values to all shutters": "Globale Werte auf alle Rollläden übertragen",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Die Helligkeitswerte aller %s Rollläden werden auf %s Lux (schließen) und %s Lux (öffnen) gesetzt. Eigene Werte der Rollläden werden überschrieben.",
+    "Apply": "Übertragen",
+    "%s shutters changed - please save the configuration": "%s Rollläden geändert - bitte die Konfiguration speichern"
 }

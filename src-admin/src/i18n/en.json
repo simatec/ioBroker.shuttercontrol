@@ -107,5 +107,9 @@
     "XmasLevel": "Shutter level at Xmas time",
     "Brightness value for up with lightsensor": "Brightness value for opening with light sensor",
     "Brightness value for down with lightsensor": "Brightness value for closing with light sensor",
-    "empty: global value": "empty: global value"
+    "empty: global value": "empty: global value",
+    "Apply global values to all shutters": "Apply global values to all shutters",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.",
+    "Apply": "Apply",
+    "%s shutters changed - please save the configuration": "%s shutters changed - please save the configuration"
 }

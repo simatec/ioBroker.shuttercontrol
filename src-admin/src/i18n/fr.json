@@ -107,5 +107,9 @@
     "XmasLevel": "Niveau du volet roulant au moment de Noël",
     "Brightness value for up with lightsensor": "Valeur de luminosité pour ouverture avec capteur de luminosité",
     "Brightness value for down with lightsensor": "Valeur de luminosité pour fermeture avec capteur de luminosité",
-    "empty: global value": "vide : valeur globale"
+    "empty: global value": "vide : valeur globale",
+    "Apply global values to all shutters": "Appliquer les valeurs globales à tous les volets",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Les valeurs de luminosité des %s volets sont réglées sur %s lux (fermeture) et %s lux (ouverture). Les valeurs propres des volets sont écrasées.",
+    "Apply": "Appliquer",
+    "%s shutters changed - please save the configuration": "%s volets modifiés - veuillez enregistrer la configuration"
 }

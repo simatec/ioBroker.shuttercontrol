@@ -267,6 +267,8 @@ under **Type of control for closing (or opening) the roller shutter** by selecti
 
 **Brightness value for opening with brightness sensor** *Brightness value from which the shutters are to be opened. Default for new shutters and for shutters without own value.*
 
+**Apply global values to all shutters** *Sets the brightness values for closing and opening of all shutters to the two values above. Own values of the shutters are overwritten. The change is applied when the configuration is saved.*
+
 **Object ID of brightness sensor** *The reference to the brightness sensor, e.g. from a weather station or from an outdoor motion sensor or separate brightness sensor.
 
 > :point_right: The brightness sensor only opens a shutter that is closed for the night (closed by the automation, or still closed in the morning).

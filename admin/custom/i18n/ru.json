@@ -107,5 +107,9 @@
     "XmasLevel": "Уровень рольставни на Рождество",
     "Brightness value for up with lightsensor": "Значение яркости для открытия с датчиком яркости",
     "Brightness value for down with lightsensor": "Значение яркости закрытия с датчиком яркости",
-    "empty: global value": "пусто: глобальное значение"
+    "empty: global value": "пусто: глобальное значение",
+    "Apply global values to all shutters": "Применить глобальные значения ко всем рольставням",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Значения яркости всех %s рольставней устанавливаются на %s лк (закрытие) и %s лк (открытие). Собственные значения рольставней перезаписываются.",
+    "Apply": "Применить",
+    "%s shutters changed - please save the configuration": "Изменено рольставней: %s - сохраните конфигурацию"
 }

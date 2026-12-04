@@ -238,5 +238,9 @@
     "wind2": "Уровень ветра 2",
     "xmas settings": "Рождественские настройки",
     "empty: global value": "пусто: глобальное значение",
-    "Default for new shutters and for shutters without own value": "Значение по умолчанию для новых рольставней и для рольставней без собственного значения"
+    "Default for new shutters and for shutters without own value": "Значение по умолчанию для новых рольставней и для рольставней без собственного значения",
+    "Apply global values to all shutters": "Применить глобальные значения ко всем рольставням",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Значения яркости всех %s рольставней устанавливаются на %s лк (закрытие) и %s лк (открытие). Собственные значения рольставней перезаписываются.",
+    "Apply": "Применить",
+    "%s shutters changed - please save the configuration": "Изменено рольставней: %s - сохраните конфигурацию"
 }
