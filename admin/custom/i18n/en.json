@@ -104,5 +104,8 @@
     "useXmasLevel": "Shutter level at Xmas time",
     "Window contact / trigger": "Window contact / trigger",
     "xmas settings": "Xmas settings",
-    "XmasLevel": "Shutter level at Xmas time"
+    "XmasLevel": "Shutter level at Xmas time",
+    "Brightness value for up with lightsensor": "Brightness value for opening with light sensor",
+    "Brightness value for down with lightsensor": "Brightness value for closing with light sensor",
+    "empty: global value": "empty: global value"
 }

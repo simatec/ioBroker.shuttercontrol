@@ -104,5 +104,8 @@
     "useXmasLevel": "Le niveau du volet roulant au moment de Noël est utilisé",
     "Window contact / trigger": "Contact de fenêtre / déclencheur",
     "xmas settings": "Paramètres de Noël",
-    "XmasLevel": "Niveau du volet roulant au moment de Noël"
+    "XmasLevel": "Niveau du volet roulant au moment de Noël",
+    "Brightness value for up with lightsensor": "Valeur de luminosité pour ouverture avec capteur de luminosité",
+    "Brightness value for down with lightsensor": "Valeur de luminosité pour fermeture avec capteur de luminosité",
+    "empty: global value": "vide : valeur globale"
 }

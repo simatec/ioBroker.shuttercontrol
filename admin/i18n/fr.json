@@ -236,5 +236,7 @@
     "useXmasLevel": "Le niveau du volet roulant au moment de Noël est utilisé",
     "wind1": "Niveau du vent 1",
     "wind2": "Niveau de vent 2",
-    "xmas settings": "Paramètres de Noël"
+    "xmas settings": "Paramètres de Noël",
+    "empty: global value": "vide : valeur globale",
+    "Default for new shutters and for shutters without own value": "Valeur par défaut pour les nouveaux volets et pour les volets sans valeur propre"
 }

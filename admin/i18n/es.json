@@ -236,5 +236,7 @@
     "useXmasLevel": "Se utiliza el nivel de la persiana enrollable en Navidad",
     "wind1": "Nivel de viento 1",
     "wind2": "Nivel de viento 2",
-    "xmas settings": "Configuración de Navidad"
+    "xmas settings": "Configuración de Navidad",
+    "empty: global value": "vacío: valor global",
+    "Default for new shutters and for shutters without own value": "Valor predeterminado para persianas nuevas y para persianas sin valor propio"
 }

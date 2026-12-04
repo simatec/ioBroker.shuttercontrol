@@ -34,6 +34,7 @@ import {
     TYPE_DOWN_OPTIONS,
     TYPE_UP_OPTIONS,
     toStr,
+    type BrightnessDefaults,
     type SelectOption,
     type ShutterEntry,
 } from './shutterDefaults';
@@ -52,6 +53,10 @@ interface FieldDef {
     unit?: string;
     /** The field is only visible, if this checkbox is set */
     visibleIf?: string;
+    /** The field is only visible, if this function returns true */
+    visibleWhen?: (data: ShutterEntry) => boolean;
+    /** An empty value means the global value of this instance setting (shown as hint) */
+    globalDefault?: keyof BrightnessDefaults;
     size?: FieldSize;
     newLine?: boolean;
 }
@@ -76,6 +81,31 @@ const MAIN_SECTIONS: SectionDef[] = [
         fields: [
             { attr: 'typeUp', label: 'type up', type: 'select', options: TYPE_UP_OPTIONS, size: SELECT_SIZE },
             { attr: 'typeDown', label: 'type down', type: 'select', options: TYPE_DOWN_OPTIONS, size: SELECT_SIZE },
+            {
+                attr: 'lightValueUp',
+                label: 'Brightness value for up with lightsensor',
+                type: 'number',
+                min: 0,
+                max: 100000,
+                step: 1,
+                unit: 'lux',
+                size: NUMBER_SIZE,
+                newLine: true,
+                visibleWhen: data => data.typeUp === 'lightsensor',
+                globalDefault: 'lightsensorUp',
+            },
+            {
+                attr: 'lightValueDown',
+                label: 'Brightness value for down with lightsensor',
+                type: 'number',
+                min: 0,
+                max: 100000,
+                step: 1,
+                unit: 'lux',
+                size: NUMBER_SIZE,
+                visibleWhen: data => data.typeDown === 'lightsensor',
+                globalDefault: 'lightsensorDown',
+            },
             {
                 attr: 'heightUp',
                 label: 'height up',
@@ -435,6 +465,8 @@ function checkNumber(field: FieldDef, value: unknown): { text: string; blocking:
 
 export interface ShutterEditDialogProps {
     shutter: ShutterEntry;
+    /** Global brightness values of the light sensor - used for shutters without own values (#832) */
+    brightnessDefaults?: BrightnessDefaults;
     socket: AdminConnection;
     theme: IobTheme;
     themeType: ThemeType;
@@ -445,20 +477,34 @@ export interface ShutterEditDialogProps {
 
 /** Dialog with all settings of one shutter (the former materialize dialog "dialog-shutter-edit") */
 export default function ShutterEditDialog(props: ShutterEditDialogProps): React.JSX.Element {
-    const [data, setData] = React.useState<ShutterEntry>(() => ({ ...props.shutter }));
+    // shutters of older configurations get the global brightness values of the light sensor (#832)
+    const [data, setData] = React.useState<ShutterEntry>(() => ({
+        ...props.shutter,
+        lightValueDown:
+            props.shutter.lightValueDown === undefined
+                ? toStr(props.brightnessDefaults?.lightsensorDown ?? '')
+                : props.shutter.lightValueDown,
+        lightValueUp:
+            props.shutter.lightValueUp === undefined
+                ? toStr(props.brightnessDefaults?.lightsensorUp ?? '')
+                : props.shutter.lightValueUp,
+    }));
     const [tab, setTab] = React.useState(0);
     const [selectIdFor, setSelectIdFor] = React.useState<string | null>(null);
     const fullScreen = useMediaQuery(props.theme.breakpoints.down('md'));
 
     const setValue = (attr: string, value: string | boolean): void => setData(old => ({ ...old, [attr]: value }));
 
+    const isVisible = (field: FieldDef): boolean =>
+        (!field.visibleIf || !!data[field.visibleIf]) && (!field.visibleWhen || field.visibleWhen(data));
+
     const allFields = TABS.flatMap(t => t.sections.flatMap(s => s.fields));
     const hasErrors = allFields.some(
-        f => f.type === 'number' && (!f.visibleIf || data[f.visibleIf]) && checkNumber(f, data[f.attr]).blocking,
+        f => f.type === 'number' && isVisible(f) && checkNumber(f, data[f.attr]).blocking,
     );
 
     const renderField = (field: FieldDef): React.JSX.Element | null => {
-        if (field.visibleIf && !data[field.visibleIf]) {
+        if (!isVisible(field)) {
             return null;
         }
         const label = I18n.t(field.label);
@@ -541,6 +587,10 @@ export default function ShutterEditDialog(props: ShutterEditDialogProps): React.
             );
         } else {
             const check = checkNumber(field, value);
+            const globalHint =
+                field.globalDefault && toStr(value) === ''
+                    ? `${I18n.t('empty: global value')} (${toStr(props.brightnessDefaults?.[field.globalDefault])} ${field.unit || ''})`
+                    : '';
             control = (
                 <TextField
                     variant="standard"
@@ -549,7 +599,7 @@ export default function ShutterEditDialog(props: ShutterEditDialogProps): React.
                     label={label}
                     value={toStr(value)}
                     error={check.blocking}
-                    helperText={check.text || undefined}
+                    helperText={check.text || globalHint || undefined}
                     onChange={e => setValue(field.attr, e.target.value)}
                     slotProps={{
                         htmlInput: { min: field.min, max: field.max, step: field.step || 1 },

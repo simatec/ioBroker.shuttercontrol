@@ -236,5 +236,7 @@
     "useXmasLevel": "Shutter level at Xmas time",
     "wind1": "Wind level 1",
     "wind2": "Wind level 2",
-    "xmas settings": "Xmas settings"
+    "xmas settings": "Xmas settings",
+    "empty: global value": "empty: global value",
+    "Default for new shutters and for shutters without own value": "Default for new shutters and for shutters without own value"
 }

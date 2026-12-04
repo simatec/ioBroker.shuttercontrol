@@ -104,5 +104,8 @@
     "useXmasLevel": "Używany jest poziom rolet w okresie świątecznym",
     "Window contact / trigger": "Kontaktron okienny / wyzwalacz",
     "xmas settings": "Ustawienia świąteczne",
-    "XmasLevel": "Poziom rolet w okresie świątecznym"
+    "XmasLevel": "Poziom rolet w okresie świątecznym",
+    "Brightness value for up with lightsensor": "Wartość jasności przy otwieraniu z czujnikiem natężenia oświetlenia",
+    "Brightness value for down with lightsensor": "Wartość jasności do zamknięcia z czujnikiem jasności",
+    "empty: global value": "puste: wartość globalna"
 }

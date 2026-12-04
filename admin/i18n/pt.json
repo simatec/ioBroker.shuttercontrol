@@ -236,5 +236,7 @@
     "useXmasLevel": "O nível do obturador de rolo na época do Natal é usado",
     "wind1": "Nível de vento 1",
     "wind2": "Nível de vento 2",
-    "xmas settings": "Configurações de natal"
+    "xmas settings": "Configurações de natal",
+    "empty: global value": "vazio: valor global",
+    "Default for new shutters and for shutters without own value": "Valor padrão para novas persianas e para persianas sem valor próprio"
 }

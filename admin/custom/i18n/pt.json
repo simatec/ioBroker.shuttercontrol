@@ -104,5 +104,8 @@
     "useXmasLevel": "O nível do obturador de rolo na época do Natal é usado",
     "Window contact / trigger": "Contato de janela / gatilho",
     "xmas settings": "Configurações de natal",
-    "XmasLevel": "Nível do obturador de rolo na época do Natal"
+    "XmasLevel": "Nível do obturador de rolo na época do Natal",
+    "Brightness value for up with lightsensor": "Valor de brilho para abertura com sensor de brilho",
+    "Brightness value for down with lightsensor": "Valor de brilho para fechar com sensor de brilho",
+    "empty: global value": "vazio: valor global"
 }

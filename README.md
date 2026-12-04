@@ -43,7 +43,9 @@ When the adapter crashes or an other Code error happens, this error message that
 *************************************************************************************************************************************
 
 ## Changelog
-<!-- ### __WORK IN PROGRESS__ -->
+### __WORK IN PROGRESS__
+* (simatec) The brightness values for closing and opening with the brightness sensor can be set per shutter in the shutter settings; on the update the global values are taken over into all existing shutters, so they drive as before (#832)
+
 ### 3.0.2 (2026-12-03)
 * (Schimi1983) The sun position is calculated right at the start, so temperature and light changes are handled immediately instead of only after the first 5-minute calculation (#970)
 * (Schimi1983) Object names in all adapter languages, `shutters` is a folder now and gets the missing `autoState` / `autoLevel` channels (existing objects are updated on the next start, IDs stay the same) (#972)

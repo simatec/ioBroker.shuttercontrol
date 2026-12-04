@@ -104,5 +104,8 @@
     "useXmasLevel": "Der Rollladenpegel zur Weihnachtszeit wird verwendet",
     "Window contact / trigger": "Fensterkontakt / Trigger",
     "xmas settings": "Weihnachtseinstellungen",
-    "XmasLevel": "Rollladenpegel zur Weihnachtszeit"
+    "XmasLevel": "Rollladenpegel zur Weihnachtszeit",
+    "Brightness value for up with lightsensor": "Helligkeitswert für das öffnen mit Helligkeitssensor",
+    "Brightness value for down with lightsensor": "Helligkeitswert für das schließen mit Helligkeitssensor",
+    "empty: global value": "leer: globaler Wert"
 }

@@ -43,29 +43,71 @@ export function isInNightPosition(shutter: ShutterSettings): boolean {
 }
 
 /**
- * Evaluates whether the brightness requires the shutters to be down
+ * Brightness value of a shutter for closing or opening with the light sensor. The value is set per shutter (#832);
+ * a shutter without an own value uses the global value of the light sensor settings.
+ *
+ * @param adapter adapter instance
+ * @param shutter settings of the shutter
+ * @param direction 'down' for closing, 'up' for opening
+ * @returns brightness value in lux
+ */
+export function getBrightnessLimit(adapter: ioBroker.Adapter, shutter: ShutterSettings, direction: 'down' | 'up'): number {
+    const own = direction === 'down' ? shutter.lightValueDown : shutter.lightValueUp;
+    const value = own === undefined || own === null || String(own).trim() === '' ? NaN : parseFloat(String(own).replace(',', '.'));
+    if (!isNaN(value)) {
+        return value;
+    }
+    return Number(direction === 'down' ? adapter.config.lightsensorDown : adapter.config.lightsensorUp);
+}
+
+/**
+ * Evaluates per shutter whether the brightness is below the value for closing. The down drive of a shutter
+ * is done only once until the brightness rises above its value again.
  *
  * @param adapter adapter instance
  * @param brightnessValue current brightness value
- * @param brightnessDown current brightness down state
+ * @param shutterSettings all shutter settings
+ * @returns brightness down state per shutter name
  */
-export function brightnessState(adapter: ioBroker.Adapter, brightnessValue: number, brightnessDown: boolean): boolean {
-    const shutterDownBrightness = adapter.config.lightsensorDown;
-    const shutterUpBrightness = adapter.config.lightsensorUp;
+export function brightnessState(adapter: ioBroker.Adapter, brightnessValue: number, shutterSettings: ShutterSettings[] | undefined): Record<string, boolean> {
     const shutterDownBrightnessTime = adapter.config.lightsensorDownTime;
-    const shutterUpBrightnessTime = adapter.config.lightsensorUpTime;
     const currentTime = getDate();
+    const brightnessDown: Record<string, boolean> = {};
 
-    if (currentTime > shutterDownBrightnessTime && brightnessValue <= shutterDownBrightness) {
-        brightnessDown = true;
-        return (brightnessDown);
-    } else if (currentTime >= shutterUpBrightnessTime && brightnessValue > shutterUpBrightness) {
-        brightnessDown = false;
-        return (brightnessDown);
-    } else {
-        brightnessDown = false;
-        return (brightnessDown);
+    for (const shutter of shutterSettings || []) {
+        if (shutter.typeDown == 'lightsensor') {
+            brightnessDown[shutter.shutterName] = currentTime > shutterDownBrightnessTime && brightnessValue <= getBrightnessLimit(adapter, shutter, 'down');
+        }
     }
+    return brightnessDown;
+}
+
+/**
+ * Takes over the global brightness values of the light sensor into shutters without own values (configurations
+ * before #832), so these shutters drive exactly as before. An empty value is kept: such a shutter uses the global value.
+ *
+ * @param events shutters of the configuration
+ * @param lightsensorDown global brightness value for closing
+ * @param lightsensorUp global brightness value for opening
+ * @returns new array of the shutters with both values
+ */
+export function addBrightnessValues(events: ShutterSettings[], lightsensorDown: number | string | undefined, lightsensorUp: number | string | undefined): ShutterSettings[] {
+    const down = String(lightsensorDown ?? '');
+    const up = String(lightsensorUp ?? '');
+    return events.map(e => (e ? {
+        ...e,
+        lightValueDown: e.lightValueDown === undefined ? down : e.lightValueDown,
+        lightValueUp: e.lightValueUp === undefined ? up : e.lightValueUp,
+    } : e));
+}
+
+/**
+ * @param brightnessDown brightness down state per shutter name
+ * @returns true if all shutters of type lightsensor are below their value for closing
+ */
+export function isBrightnessDownForAll(brightnessDown: Record<string, boolean>): boolean {
+    const values = Object.values(brightnessDown);
+    return values.length > 0 && values.every(v => v === true);
 }
 
 /**
@@ -74,23 +116,26 @@ export function brightnessState(adapter: ioBroker.Adapter, brightnessValue: numb
  * @param adapter adapter instance
  * @param brightnessValue current brightness value
  * @param shutterSettings all shutter settings
- * @param brightnessDown current brightness down state
+ * @param brightnessDown brightness down state per shutter name (see brightnessState)
  */
-export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightnessValue: number, shutterSettings: ShutterSettings[], brightnessDown: boolean): Promise<ShutterSettings[] | undefined> {
-    const shutterDownBrightness = adapter.config.lightsensorDown;
-    const shutterUpBrightness = adapter.config.lightsensorUp;
+export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightnessValue: number, shutterSettings: ShutterSettings[], brightnessDown: Record<string, boolean>): Promise<ShutterSettings[] | undefined> {
     const shutterDownBrightnessTime = adapter.config.lightsensorDownTime;
     const shutterUpBrightnessTime = adapter.config.lightsensorUpTime;
     const driveDelayAstro = adapter.config.driveDelayUpAstro != 0 ? adapter.config.driveDelayUpAstro * 1000 : 20;
     const currentTime = getDate();
 
-    if (currentTime >= shutterDownBrightnessTime &&
-        brightnessValue <= shutterDownBrightness &&
-        brightnessDown == false) {
+    if (!shutterSettings) {
+        return undefined;
+    }
 
-        if (shutterSettings) {
-            const resLiving = shutterSettings.filter((d) => d.typeDown == 'lightsensor'); // Filter Area Living
-            const result = resLiving.filter((d) => d.enabled === true || d.enabled === 'true'); // Filter enabled
+    // every shutter is compared with its own brightness value (#832)
+    if (currentTime >= shutterDownBrightnessTime) {
+        const result = shutterSettings.filter((d) => d.typeDown == 'lightsensor' &&
+            (d.enabled === true || d.enabled === 'true') &&
+            brightnessValue <= getBrightnessLimit(adapter, d, 'down') &&
+            brightnessDown?.[d.shutterName] !== true);
+
+        if (result.length) {
 
             for (let i = 0; i < result.length; i++) {
                 for (let s = 0; s < shutterSettings.length; s++) {
@@ -245,15 +290,13 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                     }
                 }
             }
-            return (shutterSettings);
         }
-    } else if (currentTime > shutterUpBrightnessTime &&
-        currentTime < shutterDownBrightnessTime &&
-        brightnessValue > shutterUpBrightness) {
+    } else if (currentTime > shutterUpBrightnessTime) {
+        const result = shutterSettings.filter((d) => d.typeUp == 'lightsensor' &&
+            (d.enabled === true || d.enabled === 'true') &&
+            brightnessValue > getBrightnessLimit(adapter, d, 'up'));
 
-        if (shutterSettings) {
-            const resLiving = shutterSettings.filter((d) => d.typeUp == 'lightsensor'); // Filter Area Living
-            const result = resLiving.filter((d) => d.enabled === true || d.enabled === 'true'); // Filter enabled
+        if (result.length) {
 
             for (let i = 0; i < result.length; i++) {
                 for (let s = 0; s < shutterSettings.length; s++) {
@@ -400,8 +443,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                     }
                 }
             }
-            return (shutterSettings);
         }
     }
+    return shutterSettings;
 }
-

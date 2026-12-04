@@ -104,5 +104,8 @@
     "useXmasLevel": "Viene utilizzato il livello della tapparella nel periodo natalizio",
     "Window contact / trigger": "Contatto finestra / trigger",
     "xmas settings": "Impostazioni di Natale",
-    "XmasLevel": "Livello della tapparella nel periodo natalizio"
+    "XmasLevel": "Livello della tapparella nel periodo natalizio",
+    "Brightness value for up with lightsensor": "Valore di luminosità per apertura con sensore di luminosità",
+    "Brightness value for down with lightsensor": "Valore di luminosità per chiusura con sensore di luminosità",
+    "empty: global value": "vuoto: valore globale"
 }

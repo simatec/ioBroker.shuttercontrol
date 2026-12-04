@@ -236,5 +236,7 @@
     "useXmasLevel": "Viene utilizzato il livello della tapparella nel periodo natalizio",
     "wind1": "Livello del vento 1",
     "wind2": "Livello del vento 2",
-    "xmas settings": "Impostazioni di Natale"
+    "xmas settings": "Impostazioni di Natale",
+    "empty: global value": "vuoto: valore globale",
+    "Default for new shutters and for shutters without own value": "Valore predefinito per le nuove tapparelle e per le tapparelle senza valore proprio"
 }

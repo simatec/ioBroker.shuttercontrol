@@ -236,5 +236,7 @@
     "useXmasLevel": "Używany jest poziom rolet w okresie świątecznym",
     "wind1": "Poziom wiatru 1",
     "wind2": "Poziom wiatru 2",
-    "xmas settings": "Ustawienia świąteczne"
+    "xmas settings": "Ustawienia świąteczne",
+    "empty: global value": "puste: wartość globalna",
+    "Default for new shutters and for shutters without own value": "Wartość domyślna dla nowych rolet i dla rolet bez własnej wartości"
 }

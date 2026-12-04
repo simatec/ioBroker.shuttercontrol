@@ -104,5 +104,8 @@
     "useXmasLevel": "Se utiliza el nivel de la persiana enrollable en Navidad",
     "Window contact / trigger": "Contacto de ventana / disparador",
     "xmas settings": "Configuración de Navidad",
-    "XmasLevel": "Nivel de la persiana enrollable en Navidad"
+    "XmasLevel": "Nivel de la persiana enrollable en Navidad",
+    "Brightness value for up with lightsensor": "Valor de luminosidad para apertura con sensor de luminosidad",
+    "Brightness value for down with lightsensor": "Valor de brillo para cerrar con sensor de brillo",
+    "empty: global value": "vacío: valor global"
 }

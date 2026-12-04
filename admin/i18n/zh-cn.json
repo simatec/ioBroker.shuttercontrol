@@ -236,5 +236,7 @@
     "useXmasLevel": "使用圣诞节时的卷帘门水平",
     "wind1": "风级1",
     "wind2": "风级2",
-    "xmas settings": "圣诞设置"
+    "xmas settings": "圣诞设置",
+    "empty: global value": "空：全局值",
+    "Default for new shutters and for shutters without own value": "新卷帘以及没有自己值的卷帘的默认值"
 }

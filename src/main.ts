@@ -21,7 +21,7 @@ import { shutterDownSleep } from './lib/shutterDownSleep'; // shutterDownSleep
 import { buttonAction } from './lib/buttonAction'; // buttonAction
 import { shutterState } from './lib/shutterState'; // shutterState
 import { shutterDownComplete } from './lib/shutterDownComplete'; // shutterDownComplete
-import { shutterBrightnessSensor, brightnessState } from './lib/shutterBrightnessSensor'; // shutterBrightnessSensor / brightnessState
+import { shutterBrightnessSensor, brightnessState, isBrightnessDownForAll, addBrightnessValues } from './lib/shutterBrightnessSensor'; // shutterBrightnessSensor / brightnessState
 import { clearWindowLevelTimers } from './lib/windowLevel'; // windowLevel timers
 import { shutterAlarm, isAlarmStateChanged } from './lib/shutterAlarm'; // ShutterAlarm / real value change
 import { IsSummerTime, toBool } from './lib/isSummerTime'; // christmas period
@@ -114,7 +114,8 @@ class Shuttercontrol extends Adapter {
     private readonly lastLigthSensorValue: Record<string, { ts: number }> = {};
 
     private waitTime4StateCheck = 10;
-    private brightnessDown = false;
+    // per shutter name: brightness is below the value for closing of the shutter, the down drive is done (#832)
+    private brightnessDown: Record<string, boolean> = {};
 
     private sunsetStr: string | undefined;
     private sunriseStr: string | undefined;
@@ -149,6 +150,9 @@ class Shuttercontrol extends Adapter {
     // +++++++++++++++++++ main on start of Adapter ++++++++++++++++++++
 
     private async onReady(): Promise<void> {
+        // per shutter brightness values for the light sensor: take over the global values on update (#832)
+        await this.migrateBrightnessValues();
+
         // ++++++++++++++++++ reset current Action in the night at 02:30 +++++++++++++++++++++++
         // (created at module load in the former main.js)
         schedule.scheduleJob('calcTimer', '30 2 * * *', async () => {
@@ -224,8 +228,8 @@ class Shuttercontrol extends Adapter {
             // the former callback had the signature (state) and therefore checked the error argument
             void this.getForeignState(this.config.lightsensorUpDown, (err, state) => {
                 if (state && state.val && state.val !== null) {
-                    this.brightnessDown = brightnessState(this, state.val as number, this.brightnessDown);
-                    this.log.debug(`Brightness State Down is: ${this.brightnessDown}`);
+                    this.brightnessDown = brightnessState(this, state.val as number, this.shutterSettings);
+                    this.log.debug(`Brightness State Down is: ${JSON.stringify(this.brightnessDown)}`);
                 }
             });
         }
@@ -404,28 +408,28 @@ class Shuttercontrol extends Adapter {
                 this.runTask(shutterBrightnessSensor(this, state.val as number, this.shutterSettings, this.brightnessDown), 'shutterBrightnessSensor');
                 this.log.debug(`Brightness sensor value: ${state.val}`);
 
-                if (state.val === 0 && this.brightnessDown === false) {
+                if (state.val === 0 && !isBrightnessDownForAll(this.brightnessDown)) {
                     const shutterDownBrightnessTime = this.config.lightsensorDownTime;
                     const downTime = shutterDownBrightnessTime.split(':');
 
                     schedule.cancelJob('shutterDownBrightness');
 
                     schedule.scheduleJob('shutterDownBrightness', `${downTime[1]} ${downTime[0]} * * *`, async () => {
-                        this.log.debug(`Brightness State Down is: ${this.brightnessDown}`);
+                        this.log.debug(`Brightness State Down is: ${JSON.stringify(this.brightnessDown)}`);
                         this.log.debug(`Brightness sensor value: ${state.val}`);
                         this.runTask(shutterBrightnessSensor(this, state.val as number, this.shutterSettings, this.brightnessDown), 'shutterBrightnessSensor');
 
                         await this.delay(10000);
-                        this.brightnessDown = brightnessState(this, state.val as number, this.brightnessDown);
-                        this.log.debug(`Brightness State Down is: ${this.brightnessDown}`);
+                        this.brightnessDown = brightnessState(this, state.val as number, this.shutterSettings);
+                        this.log.debug(`Brightness State Down is: ${JSON.stringify(this.brightnessDown)}`);
                     });
                 } else if ((state.val as number) > 0) {
                     schedule.cancelJob('shutterDownBrightness');
                 }
 
                 await this.delay(10000);
-                this.brightnessDown = brightnessState(this, state.val as number, this.brightnessDown);
-                this.log.debug(`Brightness State Down is: ${this.brightnessDown}`);
+                this.brightnessDown = brightnessState(this, state.val as number, this.shutterSettings);
+                this.log.debug(`Brightness State Down is: ${JSON.stringify(this.brightnessDown)}`);
             }
             // a refresh of an alarm state with the same value is no new alarm and no end of an alarm
             const alarmChanged = isAlarmStateChanged(state);
@@ -779,6 +783,30 @@ class Shuttercontrol extends Adapter {
             } catch (e) {
                 this.log.warn(`It is not possible to check the shutter configuration: ${e}`);
             }
+        }
+    }
+
+    // +++++++++++++++++ per shutter brightness values of the light sensor (#832) +++++++++++++++++
+
+    /**
+     * Before #832 the brightness values for closing and opening with the light sensor were only set globally.
+     * Shutters of older configurations get the global values once, so they drive exactly as before.
+     * An empty value is kept: such a shutter uses the global value.
+     */
+    private async migrateBrightnessValues(): Promise<void> {
+        const events = this.config.events;
+        if (!Array.isArray(events) || !events.some(e => e && (e.lightValueDown === undefined || e.lightValueUp === undefined))) {
+            return;
+        }
+        const migrated = addBrightnessValues(events, this.config.lightsensorDown, this.config.lightsensorUp);
+
+        // the adapter goes on with the migrated values, the stored configuration is updated (js-controller restarts the instance)
+        this.config.events = migrated;
+        this.log.info(`Brightness values of the light sensor (down: ${this.config.lightsensorDown} lux, up: ${this.config.lightsensorUp} lux) were taken over for ${migrated.length} shutter(s)`);
+        try {
+            await this.updateConfig({ events: migrated });
+        } catch (e) {
+            this.log.warn(`Cannot save the brightness values of the shutters: ${e}`);
         }
     }
 

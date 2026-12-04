@@ -104,5 +104,8 @@
     "useXmasLevel": "Уровень рольставни на Рождество используется",
     "Window contact / trigger": "Оконный контакт / триггер",
     "xmas settings": "Рождественские настройки",
-    "XmasLevel": "Уровень рольставни на Рождество"
+    "XmasLevel": "Уровень рольставни на Рождество",
+    "Brightness value for up with lightsensor": "Значение яркости для открытия с датчиком яркости",
+    "Brightness value for down with lightsensor": "Значение яркости закрытия с датчиком яркости",
+    "empty: global value": "пусто: глобальное значение"
 }

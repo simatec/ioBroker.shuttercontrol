@@ -236,5 +236,7 @@
     "useXmasLevel": "Het rolluikniveau in de kersttijd wordt gebruikt",
     "wind1": "Windniveau 1",
     "wind2": "Windniveau 2",
-    "xmas settings": "Xmas instellingen"
+    "xmas settings": "Xmas instellingen",
+    "empty: global value": "leeg: globale waarde",
+    "Default for new shutters and for shutters without own value": "Standaardwaarde voor nieuwe rolluiken en voor rolluiken zonder eigen waarde"
 }

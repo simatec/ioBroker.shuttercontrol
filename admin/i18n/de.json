@@ -236,5 +236,7 @@
     "useXmasLevel": "Der Rollladenpegel zur Weihnachtszeit wird verwendet",
     "wind1": "Windstufe 1",
     "wind2": "Windstufe 2",
-    "xmas settings": "Weihnachtseinstellungen"
+    "xmas settings": "Weihnachtseinstellungen",
+    "empty: global value": "leer: globaler Wert",
+    "Default for new shutters and for shutters without own value": "Standardwert für neue Rollläden und für Rollläden ohne eigenen Wert"
 }

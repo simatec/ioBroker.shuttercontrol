@@ -236,5 +236,7 @@
     "useXmasLevel": "Рівень жалюзі на Різдво",
     "wind1": "Вітер рівень 1",
     "wind2": "Вітер рівень 2",
-    "xmas settings": "Налаштування на Різдво"
+    "xmas settings": "Налаштування на Різдво",
+    "empty: global value": "порожньо: глобальне значення",
+    "Default for new shutters and for shutters without own value": "Значення за замовчуванням для нових ролет і для ролет без власного значення"
 }
