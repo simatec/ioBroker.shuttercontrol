@@ -72,14 +72,14 @@ export default class BrightnessApply extends ConfigGeneric<ConfigGenericProps, B
         );
     }
 
-    renderItem(): React.JSX.Element {
-        const disabled = !!this.props.disabled || !this.getShutters().length;
+    renderItem(_error: unknown, disabled: boolean | undefined): React.JSX.Element {
+        const isDisabled = !!disabled || !this.getShutters().length;
         return (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', minHeight: 48 }}>
                 <Button
                     variant="outlined"
                     color="primary"
-                    disabled={disabled}
+                    disabled={isDisabled}
                     startIcon={<SyncAlt />}
                     onClick={() => this.setState({ confirm: true })}
                 >

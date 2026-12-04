@@ -83,6 +83,17 @@ export function brightnessState(adapter: ioBroker.Adapter, brightnessValue: numb
 }
 
 /**
+ * @param events shutters of the configuration
+ * @returns number of shutters without brightness values (configurations before #832), which need the migration
+ */
+export function countMissingBrightnessValues(events: ShutterSettings[] | undefined): number {
+    if (!Array.isArray(events)) {
+        return 0;
+    }
+    return events.filter(e => e && (e.lightValueDown === undefined || e.lightValueUp === undefined)).length;
+}
+
+/**
  * Takes over the global brightness values of the light sensor into shutters without own values (configurations
  * before #832), so these shutters drive exactly as before. An empty value is kept: such a shutter uses the global value.
  *

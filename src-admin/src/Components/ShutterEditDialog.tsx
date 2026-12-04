@@ -58,7 +58,8 @@ interface FieldDef {
     /** An empty value means the global value of this instance setting (shown as hint) */
     globalDefault?: keyof BrightnessDefaults;
     size?: FieldSize;
-    newLine?: boolean;
+    /** Start a new row before the field (a function decides depending on the data) */
+    newLine?: boolean | ((data: ShutterEntry) => boolean);
 }
 
 interface SectionDef {
@@ -103,6 +104,8 @@ const MAIN_SECTIONS: SectionDef[] = [
                 step: 1,
                 unit: 'lux',
                 size: NUMBER_SIZE,
+                // new row, if the field for up is hidden
+                newLine: data => data.typeUp !== 'lightsensor',
                 visibleWhen: data => data.typeDown === 'lightsensor',
                 globalDefault: 'lightsensorDown',
             },
@@ -616,7 +619,7 @@ export default function ShutterEditDialog(props: ShutterEditDialogProps): React.
 
         return (
             <React.Fragment key={field.attr}>
-                {field.newLine ? (
+                {(typeof field.newLine === 'function' ? field.newLine(data) : field.newLine) ? (
                     <Box
                         component="div"
                         sx={{ flexBasis: '100%', height: 0 }}

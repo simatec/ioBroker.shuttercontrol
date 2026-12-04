@@ -263,7 +263,7 @@ If the shutters are to be moved automatically using a brightness sensor, this is
 Activation is then carried out individually for each shutter under [Main shutter settings](#main-shutter-settings). 
 under **Type of control for closing (or opening) the roller shutter** by selecting the entry "Brightness sensor".
 
-**Brightness value for closing with brightness sensor** *Brightness value from which the shutters are to be closed. Default for new shutters and for shutters without own value.
+**Brightness value for closing with brightness sensor** *Brightness value from which the shutters are to be closed. Default for new shutters and for shutters without own value.*
 
 **Brightness value for opening with brightness sensor** *Brightness value from which the shutters are to be opened. Default for new shutters and for shutters without own value.*
 

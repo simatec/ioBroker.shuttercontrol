@@ -21,7 +21,7 @@ import { shutterDownSleep } from './lib/shutterDownSleep'; // shutterDownSleep
 import { buttonAction } from './lib/buttonAction'; // buttonAction
 import { shutterState } from './lib/shutterState'; // shutterState
 import { shutterDownComplete } from './lib/shutterDownComplete'; // shutterDownComplete
-import { shutterBrightnessSensor, brightnessState, isBrightnessDownForAll, addBrightnessValues } from './lib/shutterBrightnessSensor'; // shutterBrightnessSensor / brightnessState
+import { shutterBrightnessSensor, brightnessState, isBrightnessDownForAll, addBrightnessValues, countMissingBrightnessValues } from './lib/shutterBrightnessSensor'; // shutterBrightnessSensor / brightnessState
 import { clearWindowLevelTimers } from './lib/windowLevel'; // windowLevel timers
 import { shutterAlarm, isAlarmStateChanged } from './lib/shutterAlarm'; // ShutterAlarm / real value change
 import { IsSummerTime, toBool } from './lib/isSummerTime'; // christmas period
@@ -795,14 +795,15 @@ class Shuttercontrol extends Adapter {
      */
     private async migrateBrightnessValues(): Promise<void> {
         const events = this.config.events;
-        if (!Array.isArray(events) || !events.some(e => e && (e.lightValueDown === undefined || e.lightValueUp === undefined))) {
+        const missing = countMissingBrightnessValues(events);
+        if (!missing) {
             return;
         }
         const migrated = addBrightnessValues(events, this.config.lightsensorDown, this.config.lightsensorUp);
 
         // the adapter goes on with the migrated values, the stored configuration is updated (js-controller restarts the instance)
         this.config.events = migrated;
-        this.log.info(`Brightness values of the light sensor (down: ${this.config.lightsensorDown} lux, up: ${this.config.lightsensorUp} lux) were taken over for ${migrated.length} shutter(s)`);
+        this.log.info(`Brightness values of the light sensor (down: ${this.config.lightsensorDown} lux, up: ${this.config.lightsensorUp} lux) were taken over for ${missing} shutter(s) - the configuration is saved, the instance restarts once`);
         try {
             await this.updateConfig({ events: migrated });
         } catch (e) {

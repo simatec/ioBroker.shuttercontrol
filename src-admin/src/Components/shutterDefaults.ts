@@ -83,8 +83,9 @@ export function getNewShutter(shutterName: string, brightness?: BrightnessDefaul
         enableAlarmFrost: false,
         enableAlarmFire: false,
         ignoreTriggerAutoState: false,
-        lightValueDown: toStr(brightness?.lightsensorDown ?? 400),
-        lightValueUp: toStr(brightness?.lightsensorUp ?? 500),
+        // empty: the global value is used
+        lightValueDown: toStr(brightness?.lightsensorDown ?? ''),
+        lightValueUp: toStr(brightness?.lightsensorUp ?? ''),
     };
     for (const field of RUNTIME_FIELDS) {
         entry[field] = '';

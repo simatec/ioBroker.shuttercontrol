@@ -1,7 +1,8 @@
 'use strict';
 
 const { expect } = require('chai');
-const { shutterBrightnessSensor, isInNightPosition, brightnessState, getBrightnessLimit, addBrightnessValues } = require('../../build/lib/shutterBrightnessSensor.js');
+const sinon = require('sinon');
+const { shutterBrightnessSensor, isInNightPosition, brightnessState, getBrightnessLimit, addBrightnessValues, countMissingBrightnessValues, isBrightnessDownForAll } = require('../../build/lib/shutterBrightnessSensor.js');
 
 const SHUTTER_ID = 'shelly.0.shutter.position';
 const WINDOW_ID = 'zigbee.0.window.opened';
@@ -81,12 +82,25 @@ function shutters(overrides) {
     }, overrides)];
 }
 
+/**
+ * The time windows of the light sensor depend on the time of day: the tests of a describe block run at noon.
+ */
+function atNoon() {
+    let clock;
+    before(() => {
+        clock = sinon.useFakeTimers({ now: new Date(2026, 0, 15, 12, 0), toFake: ['Date'] });
+    });
+    after(() => clock.restore());
+}
+
 describe('brightness sensor: up only from the night position (#794)', () => {
+    atNoon();
+
     it('opens a shutter that was closed for the night', async () => {
         const adapter = adapterMock(0);
         const settings = shutters();
 
-        await shutterBrightnessSensor(adapter, 1000, settings, false);
+        await shutterBrightnessSensor(adapter, 1000, settings, {});
 
         expect(adapter.writes).to.deep.equal([100]);
         expect(settings[0].currentAction).to.equal('up');
@@ -97,7 +111,7 @@ describe('brightness sensor: up only from the night position (#794)', () => {
         const adapter = adapterMock(0);
         const settings = shutters({ currentAction: 'OpenInSunProtect' });
 
-        await shutterBrightnessSensor(adapter, 1000, settings, false);
+        await shutterBrightnessSensor(adapter, 1000, settings, {});
 
         expect(adapter.writes).to.deep.equal([30]);
         expect(settings[0].currentAction).to.equal('sunProtect');
@@ -107,7 +121,7 @@ describe('brightness sensor: up only from the night position (#794)', () => {
         const adapter = adapterMock(0);
         const settings = shutters({ currentAction: 'sunProtect', lastAutoAction: 'down_Sunprotect', currentHeight: 0 });
 
-        await shutterBrightnessSensor(adapter, 1000, settings, false);
+        await shutterBrightnessSensor(adapter, 1000, settings, {});
 
         expect(adapter.writes).to.deep.equal([]);
         expect(settings[0].currentAction).to.equal('sunProtect');
@@ -117,7 +131,7 @@ describe('brightness sensor: up only from the night position (#794)', () => {
         const adapter = adapterMock(50);
         const settings = shutters({ currentAction: 'Manu_Mode', lastAutoAction: 'up_Sunprotect_end', currentHeight: 100 });
 
-        await shutterBrightnessSensor(adapter, 1000, settings, false);
+        await shutterBrightnessSensor(adapter, 1000, settings, {});
 
         expect(adapter.writes).to.deep.equal([]);
         expect(settings[0].currentAction).to.equal('Manu_Mode');
@@ -127,7 +141,7 @@ describe('brightness sensor: up only from the night position (#794)', () => {
         const adapter = adapterMock(0);
         const settings = shutters({ currentAction: 'none', triggerAction: 'none', lastAutoAction: 'none', currentHeight: 0 });
 
-        await shutterBrightnessSensor(adapter, 1000, settings, false);
+        await shutterBrightnessSensor(adapter, 1000, settings, {});
 
         expect(adapter.writes).to.deep.equal([100]);
         expect(settings[0].currentAction).to.equal('up');
@@ -137,7 +151,7 @@ describe('brightness sensor: up only from the night position (#794)', () => {
         const adapter = adapterMock(100);
         const settings = shutters({ currentAction: 'none', triggerAction: 'none', lastAutoAction: 'none', currentHeight: 100 });
 
-        await shutterBrightnessSensor(adapter, 1000, settings, false);
+        await shutterBrightnessSensor(adapter, 1000, settings, {});
 
         expect(adapter.writes).to.deep.equal([]);
         expect(settings[0].currentAction).to.equal('none');
@@ -155,7 +169,7 @@ describe('brightness sensor: up only from the night position (#794)', () => {
             currentHeight: 30,
         });
 
-        await shutterBrightnessSensor(adapter, 1000, settings, false);
+        await shutterBrightnessSensor(adapter, 1000, settings, {});
 
         expect(adapter.writes).to.deep.equal([]);
         expect(settings[0].currentAction).to.equal('triggered');
@@ -167,7 +181,7 @@ describe('brightness sensor: up only from the night position (#794)', () => {
         const adapter = adapterMock(20);
         const settings = shutters({ currentAction: 'Manu_Mode', lastAutoAction: 'Down_Brightness' });
 
-        await shutterBrightnessSensor(adapter, 1000, settings, false);
+        await shutterBrightnessSensor(adapter, 1000, settings, {});
 
         expect(adapter.writes).to.deep.equal([100]);
     });
@@ -271,6 +285,8 @@ function openShutter(name, overrides) {
 }
 
 describe('brightness sensor: brightness values per shutter (#832)', () => {
+    atNoon();
+
     it('closes every shutter at its own brightness value', async () => {
         const adapter = multiAdapterMock('down', { 'street.level': 100, 'garden.level': 100 });
         const settings = [
@@ -346,5 +362,21 @@ describe('brightness sensor: brightness values per shutter (#832)', () => {
         ]);
         // the configuration itself is not changed
         expect(events[0]).to.deep.equal({ shutterName: 'old' });
+    });
+
+    it('migrates only once: after the migration no shutter misses a value (no restart loop)', () => {
+        const events = [{ shutterName: 'old' }, null, { shutterName: 'own', lightValueDown: '300', lightValueUp: '' }];
+        expect(countMissingBrightnessValues(events)).to.equal(1);
+        expect(countMissingBrightnessValues(addBrightnessValues(events, 400, 500))).to.equal(0);
+        expect(countMissingBrightnessValues(addBrightnessValues(events, undefined, null))).to.equal(0);
+        expect(addBrightnessValues(events, undefined, null)[0]).to.deep.equal({ shutterName: 'old', lightValueDown: '', lightValueUp: '' });
+        expect(countMissingBrightnessValues(undefined)).to.equal(0);
+        expect(countMissingBrightnessValues([])).to.equal(0);
+    });
+
+    it('isBrightnessDownForAll is only true if all shutters are below their value', () => {
+        expect(isBrightnessDownForAll({})).to.equal(false);
+        expect(isBrightnessDownForAll({ a: true, b: false })).to.equal(false);
+        expect(isBrightnessDownForAll({ a: true, b: true })).to.equal(true);
     });
 });
