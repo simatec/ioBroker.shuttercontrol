@@ -601,11 +601,15 @@ export default function ShutterEditDialog(props: ShutterEditDialogProps): React.
                     type="number"
                     label={label}
                     value={toStr(value)}
+                    // an empty field with a global default shows the global value as placeholder
+                    placeholder={field.globalDefault ? toStr(props.brightnessDefaults?.[field.globalDefault]) : undefined}
                     error={check.blocking}
                     helperText={check.text || globalHint || undefined}
                     onChange={e => setValue(field.attr, e.target.value)}
                     slotProps={{
                         htmlInput: { min: field.min, max: field.max, step: field.step || 1 },
+                        // the label stays above the input, so it does not overlap the unit of an empty field
+                        inputLabel: field.globalDefault ? { shrink: true } : undefined,
                         formHelperText: {
                             sx: check.text && !check.blocking ? { color: 'warning.main' } : undefined,
                         },
