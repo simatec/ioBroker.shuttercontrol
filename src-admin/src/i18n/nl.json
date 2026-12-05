@@ -104,5 +104,12 @@
     "useXmasLevel": "Het rolluikniveau in de kersttijd wordt gebruikt",
     "Window contact / trigger": "Raamcontact / trigger",
     "xmas settings": "Xmas instellingen",
-    "XmasLevel": "Rolluikniveau in de kersttijd"
+    "XmasLevel": "Rolluikniveau in de kersttijd",
+    "Brightness value for up with lightsensor": "Helderheidswaarde voor openen met helderheidssensor",
+    "Brightness value for down with lightsensor": "Helderheidswaarde voor sluiten met helderheidssensor",
+    "empty: global value": "leeg: globale waarde",
+    "Apply global values to all shutters": "Globale waarden op alle rolluiken toepassen",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "De helderheidswaarden van alle %s rolluiken worden ingesteld op %s lux (sluiten) en %s lux (openen). Eigen waarden van de rolluiken worden overschreven.",
+    "Apply": "Toepassen",
+    "%s shutters changed - please save the configuration": "%s rolluiken gewijzigd - sla de configuratie op"
 }

@@ -236,5 +236,11 @@
     "useXmasLevel": "Le niveau du volet roulant au moment de Noël est utilisé",
     "wind1": "Niveau du vent 1",
     "wind2": "Niveau de vent 2",
-    "xmas settings": "Paramètres de Noël"
+    "xmas settings": "Paramètres de Noël",
+    "empty: global value": "vide : valeur globale",
+    "Default for new shutters and for shutters without own value": "Valeur par défaut pour les nouveaux volets et pour les volets sans valeur propre",
+    "Apply global values to all shutters": "Appliquer les valeurs globales à tous les volets",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Les valeurs de luminosité des %s volets sont réglées sur %s lux (fermeture) et %s lux (ouverture). Les valeurs propres des volets sont écrasées.",
+    "Apply": "Appliquer",
+    "%s shutters changed - please save the configuration": "%s volets modifiés - veuillez enregistrer la configuration"
 }

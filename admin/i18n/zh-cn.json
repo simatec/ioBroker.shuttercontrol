@@ -236,5 +236,11 @@
     "useXmasLevel": "使用圣诞节时的卷帘门水平",
     "wind1": "风级1",
     "wind2": "风级2",
-    "xmas settings": "圣诞设置"
+    "xmas settings": "圣诞设置",
+    "empty: global value": "空：全局值",
+    "Default for new shutters and for shutters without own value": "新卷帘以及没有自己值的卷帘的默认值",
+    "Apply global values to all shutters": "将全局值应用于所有卷帘",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "所有 %s 个卷帘的亮度值将设置为 %s 勒克斯（关闭）和 %s 勒克斯（打开）。卷帘自己的值将被覆盖。",
+    "Apply": "应用",
+    "%s shutters changed - please save the configuration": "已更改 %s 个卷帘 - 请保存配置"
 }

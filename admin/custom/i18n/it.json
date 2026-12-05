@@ -104,5 +104,12 @@
     "useXmasLevel": "Viene utilizzato il livello della tapparella nel periodo natalizio",
     "Window contact / trigger": "Contatto finestra / trigger",
     "xmas settings": "Impostazioni di Natale",
-    "XmasLevel": "Livello della tapparella nel periodo natalizio"
+    "XmasLevel": "Livello della tapparella nel periodo natalizio",
+    "Brightness value for up with lightsensor": "Valore di luminosità per apertura con sensore di luminosità",
+    "Brightness value for down with lightsensor": "Valore di luminosità per chiusura con sensore di luminosità",
+    "empty: global value": "vuoto: valore globale",
+    "Apply global values to all shutters": "Applica i valori globali a tutte le tapparelle",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "I valori di luminosità di tutte le %s tapparelle vengono impostati su %s lux (chiusura) e %s lux (apertura). I valori propri delle tapparelle vengono sovrascritti.",
+    "Apply": "Applica",
+    "%s shutters changed - please save the configuration": "%s tapparelle modificate - salvare la configurazione"
 }

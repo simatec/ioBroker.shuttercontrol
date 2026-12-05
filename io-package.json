@@ -335,7 +335,9 @@
         "enableAlarmWind2": false,
         "enableAlarmRain": false,
         "enableAlarmFrost": false,
-        "enableAlarmFire": false
+        "enableAlarmFire": false,
+        "lightValueDown": "400",
+        "lightValueUp": "500"
       }
     ]
   },
