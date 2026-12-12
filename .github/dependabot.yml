@@ -17,7 +17,10 @@ updates:
     open-pull-requests-limit: 15
 
   - package-ecosystem: 'npm'
-    directory: '/'
+    directories:
+      - '/'
+      - '/src-admin'
+      - '/src-tab'
     schedule:
       interval: 'cron'
       timezone: 'Europe/Berlin'
