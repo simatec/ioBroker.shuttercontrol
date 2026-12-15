@@ -30,6 +30,7 @@ import {
     toStr,
     TYPE_DOWN_OPTIONS,
     TYPE_UP_OPTIONS,
+    type BrightnessDefaults,
     type ShutterEntry,
 } from './Components/shutterDefaults';
 
@@ -84,6 +85,15 @@ export default class ShutterConfig extends ConfigGeneric<ConfigGenericProps, Shu
         return Array.isArray(value) ? value : [];
     }
 
+    /** Global brightness values of the light sensor - default of the values per shutter (#832) */
+    getBrightnessDefaults(): BrightnessDefaults {
+        const data = (this.props.data || {}) as Record<string, unknown>;
+        return {
+            lightsensorDown: data.lightsensorDown as number | string | undefined,
+            lightsensorUp: data.lightsensorUp as number | string | undefined,
+        };
+    }
+
     setShutters(shutters: ShutterEntry[], cb?: () => void): void {
         void this.onChange(this.props.attr, shutters, cb);
     }
@@ -117,7 +127,7 @@ export default class ShutterConfig extends ConfigGeneric<ConfigGenericProps, Shu
 
     onAdd(): void {
         const shutters = [...this.getShutters()];
-        shutters.push(getNewShutter(`${I18n.t('Shutter')}${shutters.length + 1}`));
+        shutters.push(getNewShutter(`${I18n.t('Shutter')}${shutters.length + 1}`, this.getBrightnessDefaults()));
         // like before: add the shutter and open the dialog for selecting the object ID of the shutter
         this.setShutters(shutters, () => this.setState({ selectIdIndex: shutters.length - 1 }));
     }
@@ -155,6 +165,7 @@ export default class ShutterConfig extends ConfigGeneric<ConfigGenericProps, Shu
         return (
             <ShutterEditDialog
                 shutter={shutters[index]}
+                brightnessDefaults={this.getBrightnessDefaults()}
                 socket={this.props.oContext.socket}
                 theme={this.props.oContext.theme}
                 themeType={this.props.oContext.themeType}

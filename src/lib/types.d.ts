@@ -74,6 +74,10 @@ export interface ShutterSettings {
     enableAlarmFrost: ShutterFlag;
     enableAlarmFire: ShutterFlag;
     ignoreTriggerAutoState?: ShutterFlag;
+    /** brightness value for closing with the light sensor - empty: global value lightsensorDown (#832) */
+    lightValueDown?: ShutterValue;
+    /** brightness value for opening with the light sensor - empty: global value lightsensorUp (#832) */
+    lightValueUp?: ShutterValue;
 
     // ---- runtime fields, written by the backend ----
     currentAction: string;

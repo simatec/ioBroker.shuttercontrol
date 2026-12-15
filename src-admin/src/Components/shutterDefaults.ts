@@ -26,8 +26,14 @@ export const RUNTIME_FIELDS = [
     'lastAutoAction',
 ];
 
+/** Global brightness values of the light sensor (instance settings) - default of the values per shutter (#832) */
+export interface BrightnessDefaults {
+    lightsensorDown?: number | string;
+    lightsensorUp?: number | string;
+}
+
 /** Default values of a new shutter - the same values as the former "add" button of the materialize page */
-export function getNewShutter(shutterName: string): ShutterEntry {
+export function getNewShutter(shutterName: string, brightness?: BrightnessDefaults): ShutterEntry {
     const entry: ShutterEntry = {
         enabled: true,
         shutterName,
@@ -77,6 +83,9 @@ export function getNewShutter(shutterName: string): ShutterEntry {
         enableAlarmFrost: false,
         enableAlarmFire: false,
         ignoreTriggerAutoState: false,
+        // empty: the global value is used
+        lightValueDown: toStr(brightness?.lightsensorDown ?? ''),
+        lightValueUp: toStr(brightness?.lightsensorUp ?? ''),
     };
     for (const field of RUNTIME_FIELDS) {
         entry[field] = '';

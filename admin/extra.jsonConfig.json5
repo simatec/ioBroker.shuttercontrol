@@ -216,6 +216,7 @@
                 lightsensorDown: {
                     type: 'number',
                     label: 'Brightness value for down with lightsensor',
+                    help: 'Default for new shutters and for shutters without own value',
                     xs: 12,
                     sm: 12,
                     md: 6,
@@ -226,12 +227,26 @@
                 lightsensorUp: {
                     type: 'number',
                     label: 'Brightness value for up with lightsensor',
+                    help: 'Default for new shutters and for shutters without own value',
                     xs: 12,
                     sm: 12,
                     md: 6,
                     lg: 4,
                     xl: 4,
                     unit: 'lux',
+                },
+                _lightsensorApply: {
+                    // takes over the global values into all shutters (#832), custom React component (src-admin)
+                    type: 'custom',
+                    guiApi: 2,
+                    i18n: true,
+                    url: 'custom/customComponents.js',
+                    name: 'ConfigCustomShuttercontrolSet/Components/BrightnessApply',
+                    xs: 12,
+                    sm: 12,
+                    md: 12,
+                    lg: 4,
+                    xl: 4,
                 },
                 lightsensorUpTime: {
                     type: 'timePicker',

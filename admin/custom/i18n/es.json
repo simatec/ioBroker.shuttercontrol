@@ -104,5 +104,12 @@
     "useXmasLevel": "Se utiliza el nivel de la persiana enrollable en Navidad",
     "Window contact / trigger": "Contacto de ventana / disparador",
     "xmas settings": "Configuración de Navidad",
-    "XmasLevel": "Nivel de la persiana enrollable en Navidad"
+    "XmasLevel": "Nivel de la persiana enrollable en Navidad",
+    "Brightness value for up with lightsensor": "Valor de luminosidad para apertura con sensor de luminosidad",
+    "Brightness value for down with lightsensor": "Valor de brillo para cerrar con sensor de brillo",
+    "empty: global value": "vacío: valor global",
+    "Apply global values to all shutters": "Aplicar los valores globales a todas las persianas",
+    "The brightness values of all %s shutters are set to %s lux (down) and %s lux (up). Own values of the shutters are overwritten.": "Los valores de luminosidad de las %s persianas se ajustan a %s lux (cerrar) y %s lux (abrir). Los valores propios de las persianas se sobrescriben.",
+    "Apply": "Aplicar",
+    "%s shutters changed - please save the configuration": "%s persianas modificadas - guarde la configuración"
 }
