@@ -2,6 +2,8 @@
     "+/- range direction": "+/- plage de position du soleil pour une protection solaire active",
     "Alarm Fire Level": "Alarme de hauteur d'incendie",
     "Alarm Frost Level": "Alarme hauteur de gel",
+    "Alarm Frost Level up": "Alarme hauteur de gel en haut",
+    "Alarm Frost Level up help": "Facultatif : tant que l'alarme de gel est active, les montées automatiques ne vont que jusqu'à cette hauteur, afin qu'un volet gelé ne soit pas enroulé dans le caisson. Laisser vide pour toujours ouvrir complètement.",
     "Alarm Rain Level": "Alarme hauteur de pluie",
     "Alarm Settings": "Paramètres d'alarme",
     "Alarm Wind 1 Level": "Alarme Vent 1 hauteur",

@@ -2,6 +2,8 @@
     "+/- range direction": "Zakres +/- pozycji słońca dla aktywnej ochrony przeciwsłonecznej",
     "Alarm Fire Level": "Wysokość pożaru alarmu",
     "Alarm Frost Level": "Alarm wysokości mrozu",
+    "Alarm Frost Level up": "Alarm wysokości mrozu (góra)",
+    "Alarm Frost Level up help": "Opcjonalnie: dopóki alarm mrozu jest aktywny, automatyczne podnoszenie odbywa się tylko do tej wysokości, aby oblodzona roleta nie została nawinięta do skrzynki. Pozostaw puste, aby zawsze otwierać całkowicie.",
     "Alarm Rain Level": "Alarm wysokości deszczu",
     "Alarm Settings": "Ustawienia alarmu",
     "Alarm Wind 1 Level": "Alarm Wiatr 1 wysokość",

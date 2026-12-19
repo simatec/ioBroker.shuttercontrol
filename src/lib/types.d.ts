@@ -195,6 +195,7 @@ export interface ShuttercontrolAdapterOptions {
     alarmWind2Level: number;
     alarmRainLevel: number;
     alarmFrostLevel: number;
+    alarmFrostLevelUp: number | '';
     alarmFireLevel: number;
     alarmWind1: string;
     alarmWind2: string;

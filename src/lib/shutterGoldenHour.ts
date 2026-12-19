@@ -1,5 +1,5 @@
 import * as schedule from 'node-schedule';
-import { checkPendingAlarm, checkFrostAlarm } from './shutterAlarm';
+import { checkPendingAlarm, checkFrostAlarm, frostLimitedUpHeight } from './shutterAlarm';
 import { setShutterState, setShutterInfo } from './setShutter';
 import { CheckInSummerNotDown, GetXmasLevel } from './isSummerTime';
 import { driveWindowLevel } from './windowLevel';
@@ -52,6 +52,7 @@ export async function shutterGoldenHour(adapter: ioBroker.Adapter, goldenHourEnd
                                     shutterSettings[s].currentAction = 'sunProtect';
                                 } else {
                                     shutterHeight = parseFloat(String(shutterSettings[s].heightUp));
+                                    shutterHeight = await frostLimitedUpHeight(adapter, shutterSettings[s], shutterHeight);
                                     shutterSettings[s].currentAction = 'up';
                                 }
 

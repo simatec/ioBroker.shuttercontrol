@@ -285,6 +285,7 @@
     "alarmWind2Level": 100,
     "alarmRainLevel": 100,
     "alarmFrostLevel": 80,
+    "alarmFrostLevelUp": "",
     "alarmFireLevel": 100,
     "alarmWind1": "",
     "alarmWind2": "",

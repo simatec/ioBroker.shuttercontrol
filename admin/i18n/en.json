@@ -2,6 +2,8 @@
     "+/- range direction": "+/- range of the sun position for active sun protection",
     "Alarm Fire Level": "Alarm fire height",
     "Alarm Frost Level": "Alarm frost height",
+    "Alarm Frost Level up": "Alarm frost height up",
+    "Alarm Frost Level up help": "Optional: while the frost alarm is active, automatic up drives only go up to this height, so an iced shutter is not wound into the box. Leave empty to always open completely.",
     "Alarm Rain Level": "Alarm rain height",
     "Alarm Settings": "Alarm settings",
     "Alarm Wind 1 Level": "Alarm wind 1 height",

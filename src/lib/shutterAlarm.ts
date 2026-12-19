@@ -847,6 +847,44 @@ export async function checkPendingAlarm(adapter: ioBroker.Adapter, Shutter: Shut
     return resAlarmPending;
 }
 
+/**
+ * Limits an automatic up drive while the frost alarm is active (#282), so an iced shutter is not wound into the
+ * shutter box. Only for shutters with the frost alarm enabled and only when "Alarm frost height up" is set.
+ *
+ * @param adapter adapter instance
+ * @param shutter settings of the shutter
+ * @param height height the up drive would go to
+ * @returns the given height, the frost height up if that opens the shutter less, or the current position if the
+ *     shutter is already more open than the frost height up
+ */
+export async function frostLimitedUpHeight(adapter: ioBroker.Adapter, shutter: ShutterSettings, height: number): Promise<number> {
+    const levelUp = adapter.config.alarmFrostLevelUp;
+    if (shutter.enableAlarmFrost != true || levelUp === undefined || levelUp === null || String(levelUp).trim() === '') {
+        return height;
+    }
+    const limit = parseFloat(String(levelUp));
+    if (isNaN(limit) || await checkFrostAlarm(adapter, shutter) != true) {
+        return height;
+    }
+    // shutters with inverted heights (down > up) are more open at lower values
+    const inverted = parseFloat(String(shutter.heightDown)) > parseFloat(String(shutter.heightUp));
+    const moreOpen = (a: number, b: number): boolean => (inverted ? a < b : a > b);
+    let limited = moreOpen(height, limit) ? limit : height;
+
+    // a shutter that is already more open than the limit (e.g. opened by hand) is neither closed a bit nor opened further
+    const _shutterState = await adapter.getForeignStateAsync(shutter.name).catch((e) => adapter.log.warn(e));
+    if (_shutterState?.val !== null && _shutterState?.val !== undefined) {
+        const current = Math.round(parseFloat(String(_shutterState.val)) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound;
+        if (!isNaN(current) && limited !== height && moreOpen(current, limit)) {
+            limited = current;
+        }
+    }
+    if (limited !== height) {
+        adapter.log.info(`Frost alarm: ${shutter.shutterName} only goes up to ${limited}% instead of ${height}%`);
+    }
+    return limited;
+}
+
 // checks if frost alarm is currently true
 
 /**

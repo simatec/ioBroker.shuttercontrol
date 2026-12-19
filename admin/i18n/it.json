@@ -2,6 +2,8 @@
     "+/- range direction": "+/- range della posizione del sole per protezione solare attiva",
     "Alarm Fire Level": "Allarme altezza fuoco",
     "Alarm Frost Level": "Allarme gelo altezza",
+    "Alarm Frost Level up": "Allarme gelo altezza superiore",
+    "Alarm Frost Level up help": "Opzionale: finché l'allarme gelo è attivo, le salite automatiche arrivano solo fino a questa altezza, così una tapparella ghiacciata non viene avvolta nel cassonetto. Lasciare vuoto per aprire sempre completamente.",
     "Alarm Rain Level": "Allarme altezza pioggia",
     "Alarm Settings": "Impostazioni sveglia",
     "Alarm Wind 1 Level": "Allarme vento 1 altezza",

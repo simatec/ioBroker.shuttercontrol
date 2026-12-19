@@ -1,4 +1,4 @@
-import { checkPendingAlarm, checkFrostAlarm } from './shutterAlarm';
+import { checkPendingAlarm, checkFrostAlarm, frostLimitedUpHeight } from './shutterAlarm';
 import { setShutterState, setShutterInfo } from './setShutter';
 import { CheckInSummerNotDown, GetXmasLevel } from './isSummerTime';
 import { driveWindowLevel } from './windowLevel';
@@ -336,6 +336,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                     upAction = 'sunProtect';
                                 } else {
                                     shutterHeight = parseFloat(String(shutterSettings[s].heightUp));
+                                    shutterHeight = await frostLimitedUpHeight(adapter, shutterSettings[s], shutterHeight);
                                 }
 
                                 // saving current required values to alarmtrigger

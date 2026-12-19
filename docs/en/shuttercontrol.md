@@ -376,6 +376,8 @@ When deactivating the individual alarms, however, the following priority is obse
 
 The frost alarm only has a direct effect if the activated roller blinds are already closed (danger of the roller blind freezing). If the frost alarm is triggered when the roller shutter is still open, the roller shutter automatically only moves to the height set for frost alarm when it is closed. 
 
+Optionally, an **Alarm frost height up** can be set as well (e.g. 90 %). While the frost alarm is active, all automatic up drives (living, sleep and children area, sunrise, golden hour, brightness sensor) then only go up to this height, so an iced shutter is not wound into the box. A shutter that is already more open stays where it is. Manual operation and the open buttons are not affected. If the field is empty, the shutters open completely as before.
+
 >:point_right: **Return after the alarm:**  
 > When an alarm is triggered, Shuttercontrol remembers the position the roller shutter would have without the alarm. When the alarm ends and no other alarm is active, the roller shutter returns to this position.  
 > * An alarm is only evaluated when the value of the alarm data point **really changes**. If the data point is only refreshed with the same value (e.g. ```false``` is written again), nothing happens.  

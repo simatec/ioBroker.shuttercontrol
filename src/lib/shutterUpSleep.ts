@@ -1,5 +1,5 @@
 import * as schedule from 'node-schedule';
-import { checkPendingAlarm } from './shutterAlarm';
+import { checkPendingAlarm, frostLimitedUpHeight } from './shutterAlarm';
 import { setShutterState, setShutterInfo } from './setShutter';
 import type { ShutterSettings } from './types';
 
@@ -36,6 +36,7 @@ async function driveshutterUpSleep(adapter: ioBroker.Adapter, upTimeSleep: strin
                             shutterSettings[s].currentAction = 'sunProtect';
                         } else {
                             shutterHeight = parseFloat(String(shutterSettings[s].heightUp));
+                            shutterHeight = await frostLimitedUpHeight(adapter, shutterSettings[s], shutterHeight);
                             shutterSettings[s].currentAction = 'up';
                         }
 

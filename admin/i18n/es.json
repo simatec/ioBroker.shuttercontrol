@@ -2,6 +2,8 @@
     "+/- range direction": "+/- rango de la posición del sol para protección solar activa",
     "Alarm Fire Level": "Altura de alarma de incendio",
     "Alarm Frost Level": "Altura de la helada de la alarma",
+    "Alarm Frost Level up": "Altura de la helada de la alarma (arriba)",
+    "Alarm Frost Level up help": "Opcional: mientras la alarma de helada esté activa, las subidas automáticas solo llegan hasta esta altura, para que una persiana congelada no se enrolle en la caja. Dejar vacío para abrir siempre por completo.",
     "Alarm Rain Level": "Alarma de altura de lluvia",
     "Alarm Settings": "Configuraciones de alarma",
     "Alarm Wind 1 Level": "Alarma de viento 1 altura",

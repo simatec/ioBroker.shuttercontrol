@@ -2,6 +2,8 @@
     "+/- range direction": "+/- Bereich der Sonnenposition für den aktiven Sonnenschutz",
     "Alarm Fire Level": "Alarm Feuer Höhe",
     "Alarm Frost Level": "Alarm Frost Höhe",
+    "Alarm Frost Level up": "Alarm Frost Höhe oben",
+    "Alarm Frost Level up help": "Optional: Solange der Frostalarm aktiv ist, fahren automatische Hochfahrten nur bis zu dieser Höhe, damit ein vereister Rollladen nicht in den Kasten gewickelt wird. Leer lassen, um immer ganz zu öffnen.",
     "Alarm Rain Level": "Alarm Regen Höhe",
     "Alarm Settings": "Alarm-Einstellungen",
     "Alarm Wind 1 Level": "Alarm Wind 1 Höhe",

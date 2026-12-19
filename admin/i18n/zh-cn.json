@@ -2,6 +2,8 @@
     "+/- range direction": "太陽位置的+/-範圍可實現主動防曬",
     "Alarm Fire Level": "报警火灾高度",
     "Alarm Frost Level": "报警霜高",
+    "Alarm Frost Level up": "报警霜高（上限）",
+    "Alarm Frost Level up help": "可选：霜冻报警激活期间，自动上升只到此高度，以免结冰的卷帘被卷入卷帘盒。留空则始终完全打开。",
     "Alarm Rain Level": "报警雨高",
     "Alarm Settings": "闹钟设置",
     "Alarm Wind 1 Level": "警报风 1 高度",

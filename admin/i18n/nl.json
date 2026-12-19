@@ -2,6 +2,8 @@
     "+/- range direction": "+/- bereik van de zonnestand voor actieve zonbescherming",
     "Alarm Fire Level": "Alarm brand hoogte",
     "Alarm Frost Level": "Alarm vorst hoogte",
+    "Alarm Frost Level up": "Alarm vorst hoogte boven",
+    "Alarm Frost Level up help": "Optioneel: zolang het vorstalarm actief is, gaan automatische omhoogbewegingen alleen tot deze hoogte, zodat een bevroren rolluik niet in de kast wordt opgerold. Leeg laten om altijd volledig te openen.",
     "Alarm Rain Level": "Alarm regen hoogte",
     "Alarm Settings": "Alarminstellingen",
     "Alarm Wind 1 Level": "Alarm Wind 1 hoogte",
