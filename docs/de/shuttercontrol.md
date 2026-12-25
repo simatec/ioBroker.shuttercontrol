@@ -379,7 +379,11 @@ Beim deaktivieren der einzelnen Alarme wird aber auf folgende Priorität geachte
 
 Der Frost Alarm wirkt sich nur dann direkt aus, wenn die aktivierten Rollos bereits geschlossen sind (Gefahr von Festfrieren des Rollos). Wenn der Frostalarm bei noch offenem Rollladen ausgelöst wird, fährt der Rollladen beim Schliessen automatisch nur auf die für Frostalarm eingestelle Höhe. 
 
-Optional kann zusätzlich eine **Alarm Frost Höhe oben** eingetragen werden (z. B. 90 %). Solange der Frostalarm aktiv ist, fahren dann alle automatischen Hochfahrten (Wohn-, Schlaf- und Kinderbereich, Sonnenaufgang, Goldene Stunde, Helligkeitssensor) nur bis zu dieser Höhe, damit ein vereister Rollladen nicht in den Kasten gewickelt wird. Ein Rollladen, der schon weiter offen ist, bleibt stehen. Handbedienung und die Buttons zum Öffnen sind davon nicht betroffen. Bleibt das Feld leer, öffnen die Rollläden wie bisher ganz.
+Optional kann mit **Automatisches Hochfahren bei Frost begrenzen** zusätzlich eine **Alarm Frost Höhe oben** aktiviert werden (z. B. 90 %). Solange der Frostalarm aktiv ist, fahren dann alle automatischen Hochfahrten (Wohn-, Schlaf- und Kinderbereich, Sonnenaufgang, Goldene Stunde, Helligkeitssensor und das Ende des Sonnenschutzes) nur bis zu dieser Höhe, damit ein vereister Rollladen nicht in den Kasten gewickelt wird. Ein Rollladen, der schon weiter offen ist, bleibt stehen. Auch beim Öffnen eines Fensters fährt ein Rollladen, der schon auf dieser Höhe steht, nicht weiter hoch; ein geschlossener Rollladen öffnet für den Aussperrschutz weiterhin ganz. Handbedienung und die Buttons zum Öffnen sind nicht betroffen.
+
+Endet der Frostalarm, bleibt der Rollladen auf der begrenzten Höhe stehen und öffnet erst bei der nächsten regulären Hochfahrt ganz. Er gilt trotzdem als geöffnet: Sonnenschutz und Schließen am Abend funktionieren wie gewohnt.
+
+Die Höhe gilt für alle Rollläden gemeinsam. Sie passt daher nicht, wenn es in einer Installation sowohl normale (100 % = offen) als auch umgekehrte Rollläden (0 % = offen) mit aktiviertem Frostalarm gibt.
 
 >:point_right: **Rückkehr nach dem Alarm:**  
 > Beim Auslösen eines Alarms merkt sich Shuttercontrol die Position, auf der der Rollladen ohne Alarm stehen würde. Endet der Alarm und ist kein anderer Alarm aktiv, fährt der Rollladen auf diese Position zurück.  

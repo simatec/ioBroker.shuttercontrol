@@ -56,6 +56,10 @@ export async function shutterGoldenHour(adapter: ioBroker.Adapter, goldenHourEnd
                                     shutterSettings[s].currentAction = 'up';
                                 }
 
+                                // save current required position to alarmtrigger before overwriting
+                                shutterSettings[s].alarmTriggerLevel = shutterHeight;
+                                shutterSettings[s].alarmTriggerAction = shutterSettings[s].currentAction;
+
                                 if (pendingAlarm == false) {
                                     const _triggerState = shutterSettings[s].triggerID != '' ? await adapter.getForeignStateAsync(shutterSettings[s].triggerID) : null;
                                     const mustValue = (`${shutterSettings[s].triggerState}`);

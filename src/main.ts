@@ -23,7 +23,7 @@ import { shutterState } from './lib/shutterState'; // shutterState
 import { shutterDownComplete } from './lib/shutterDownComplete'; // shutterDownComplete
 import { shutterBrightnessSensor, brightnessState, isBrightnessDownForAll, addBrightnessValues, countMissingBrightnessValues } from './lib/shutterBrightnessSensor'; // shutterBrightnessSensor / brightnessState
 import { clearWindowLevelTimers } from './lib/windowLevel'; // windowLevel timers
-import { shutterAlarm, isAlarmStateChanged } from './lib/shutterAlarm'; // ShutterAlarm / real value change
+import { shutterAlarm, isAlarmStateChanged, takeOverManualHeight } from './lib/shutterAlarm'; // ShutterAlarm / real value change
 import { acknowledgeCommand, acknowledgePendingCommands, isOwnAcknowledge, setControlFromTrigger, CONTROL_BUTTONS, SHUTTER_SWITCH_CHANNELS } from './lib/acknowledge'; // acknowledge commands (ack=false)
 import { IsSummerTime, toBool } from './lib/isSummerTime'; // christmas period
 
@@ -517,29 +517,23 @@ class Shuttercontrol extends Adapter {
                                     Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound != this.shutterSettings[s].currentHeight &&
                                     Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound != this.shutterSettings[s].oldHeight) {
 
+                                    // moved by hand: the frost limited height of the last up drive is over
+                                    delete this.shutterSettings[s].frostUpHeight;
+
                                     if (this.config.blockManuMode === true) {
                                         switch (Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound) {
                                             case parseFloat(String(this.shutterSettings[s].heightUp)):
-                                                this.shutterSettings[s].currentAction = 'up';
-                                                this.shutterSettings[s].triggerAction = 'up';
-                                                this.shutterSettings[s].currentHeight = Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound;
-                                                this.shutterSettings[s].triggerHeight = this.shutterSettings[s].currentHeight;
+                                                takeOverManualHeight(this.shutterSettings[s], Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound, 'up');
 
                                                 this.log.debug(`${this.shutterSettings[s].shutterName} Old value = ${this.shutterSettings[s].oldHeight}% | New value = ${Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound}% | automatic is active`);
                                                 break;
                                             case parseFloat(String(this.shutterSettings[s].heightDown)):
-                                                this.shutterSettings[s].currentAction = 'down';
-                                                this.shutterSettings[s].triggerAction = 'down';
-                                                this.shutterSettings[s].currentHeight = Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound;
-                                                this.shutterSettings[s].triggerHeight = this.shutterSettings[s].currentHeight;
+                                                takeOverManualHeight(this.shutterSettings[s], Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound, 'down');
 
                                                 this.log.debug(`${this.shutterSettings[s].shutterName} Old value = ${this.shutterSettings[s].oldHeight}% | New value = ${Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound}% | automatic is active`);
                                                 break;
                                             case parseFloat(String(this.shutterSettings[s].heightDownSun)):
-                                                this.shutterSettings[s].currentAction = 'sunProtect';
-                                                this.shutterSettings[s].triggerAction = 'sunProtect';
-                                                this.shutterSettings[s].currentHeight = Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound;
-                                                this.shutterSettings[s].triggerHeight = this.shutterSettings[s].currentHeight;
+                                                takeOverManualHeight(this.shutterSettings[s], Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound, 'sunProtect');
 
                                                 this.log.debug(`${this.shutterSettings[s].shutterName} Old value = ${this.shutterSettings[s].oldHeight}% | New value = ${Math.round((_shutterState.val as number) / this.config.shutterStateRound) * this.config.shutterStateRound}% | automatic is active`);
                                                 break;
@@ -818,6 +812,7 @@ class Shuttercontrol extends Adapter {
                 (currentStates[`${nameDevice}`] as ShutterRuntimeState).alarmTriggerAction = this.shutterSettings[s].alarmTriggerAction;
                 (currentStates[`${nameDevice}`] as ShutterRuntimeState).alarmTriggerLevel = this.shutterSettings[s].alarmTriggerLevel;
                 (currentStates[`${nameDevice}`] as ShutterRuntimeState).lastAutoAction = this.shutterSettings[s].lastAutoAction;
+                (currentStates[`${nameDevice}`] as ShutterRuntimeState).frostUpHeight = this.shutterSettings[s].frostUpHeight;
             } else if (currentStates && currentStates[`${nameDevice}`] && onStart) {
                 this.log.debug(`${nameDevice}: save settings`);
                 this.shutterSettings[s].currentAction = (currentStates[`${nameDevice}`] as ShutterRuntimeState).currentAction;
@@ -829,6 +824,7 @@ class Shuttercontrol extends Adapter {
                 this.shutterSettings[s].alarmTriggerAction = (currentStates[`${nameDevice}`] as ShutterRuntimeState).alarmTriggerAction;
                 this.shutterSettings[s].alarmTriggerLevel = (currentStates[`${nameDevice}`] as ShutterRuntimeState).alarmTriggerLevel;
                 this.shutterSettings[s].lastAutoAction = (currentStates[`${nameDevice}`] as ShutterRuntimeState).lastAutoAction;
+                this.shutterSettings[s].frostUpHeight = (currentStates[`${nameDevice}`] as ShutterRuntimeState).frostUpHeight;
             } else if (currentStates && !currentStates[`${nameDevice}`] && onStart) {
                 this.log.debug(`${nameDevice}: settings added`);
                 currentStates[`${nameDevice}`] = null;
@@ -843,7 +839,8 @@ class Shuttercontrol extends Adapter {
                     firstCompleteUp: this.shutterSettings[s].firstCompleteUp,
                     alarmTriggerLevel: this.shutterSettings[s].alarmTriggerLevel,
                     alarmTriggerAction: this.shutterSettings[s].alarmTriggerAction,
-                    lastAutoAction: this.shutterSettings[s].lastAutoAction
+                    lastAutoAction: this.shutterSettings[s].lastAutoAction,
+                    frostUpHeight: this.shutterSettings[s].frostUpHeight
                 });
 
                 currentStates[`${nameDevice}`] = states;
@@ -901,6 +898,7 @@ class Shuttercontrol extends Adapter {
                 alarmTriggerLevel: d.alarmTriggerLevel,
                 alarmTriggerAction: d.alarmTriggerAction,
                 lastAutoAction: d.lastAutoAction,
+                frostUpHeight: d.frostUpHeight,
             };
         }
         return states;
@@ -1116,6 +1114,7 @@ class Shuttercontrol extends Adapter {
                     resultStates[i].firstCompleteUp = true;
                     resultStates[i].lastAutoAction = 'none';
                     resultStates[i].alarmTriggerAction = 'none';
+                    delete resultStates[i].frostUpHeight;
 
                     await this.setStateAsync(`shutters.autoState.${nameDevice}`, { val: resultStates[i].currentAction, ack: true })
                         .catch((e) => this.log.warn(e));

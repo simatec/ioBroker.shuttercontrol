@@ -1,4 +1,4 @@
-import { checkPendingAlarm, checkFrostAlarm, frostLimitedUpHeight } from './shutterAlarm';
+import { checkPendingAlarm, checkFrostAlarm, frostLimitedUpHeight, isUpHeight } from './shutterAlarm';
 import { setShutterState, setShutterInfo } from './setShutter';
 import { CheckInSummerNotDown, GetXmasLevel } from './isSummerTime';
 import { driveWindowLevel } from './windowLevel';
@@ -247,7 +247,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                             if (_shutterState?.val !== null && _shutterState?.val !== undefined &&
                                                 Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != targetLevel2Set &&
                                                 (Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterSettings[s].heightDownSun ||
-                                                    Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterSettings[s].heightUp ||
+                                                    isUpHeight(shutterSettings[s], Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound) ||
                                                     Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterSettings[s].triggerDrive)) {
 
                                                 shutterSettings[s].currentHeight = targetLevel2Set;
@@ -280,7 +280,7 @@ export async function shutterBrightnessSensor(adapter: ioBroker.Adapter, brightn
                                             if (_shutterState?.val !== null && _shutterState?.val !== undefined &&
                                                 Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != targetLevel2Set &&
                                                 (Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterSettings[s].heightDownSun ||
-                                                    Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterSettings[s].heightUp ||
+                                                    isUpHeight(shutterSettings[s], Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound) ||
                                                     Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterSettings[s].triggerDrive)) {
 
                                                 shutterSettings[s].triggerHeight = targetLevel2Set;

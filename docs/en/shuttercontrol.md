@@ -376,7 +376,11 @@ When deactivating the individual alarms, however, the following priority is obse
 
 The frost alarm only has a direct effect if the activated roller blinds are already closed (danger of the roller blind freezing). If the frost alarm is triggered when the roller shutter is still open, the roller shutter automatically only moves to the height set for frost alarm when it is closed. 
 
-Optionally, an **Alarm frost height up** can be set as well (e.g. 90 %). While the frost alarm is active, all automatic up drives (living, sleep and children area, sunrise, golden hour, brightness sensor) then only go up to this height, so an iced shutter is not wound into the box. A shutter that is already more open stays where it is. Manual operation and the open buttons are not affected. If the field is empty, the shutters open completely as before.
+Optionally, an **Alarm frost height up** (e.g. 90 %) can be switched on with **Limit automatic opening during frost**. While the frost alarm is active, all automatic up drives (living, sleep and children area, sunrise, golden hour, brightness sensor and the end of the sun protection) then only go up to this height, so an iced shutter is not wound into the box. A shutter that is already more open stays where it is. Opening a window does not drive a shutter further up either if it already is at this height; a closed shutter still opens completely for the lockout protection. Manual operation and the open buttons are not affected.
+
+When the frost alarm ends, the shutter stays at the limited height and only opens completely with the next regular up drive. It still counts as open: sun protection and closing in the evening work as usual.
+
+The height applies to all shutters. It therefore does not fit if one installation has both normal (100 % = open) and inverted shutters (0 % = open) with the frost alarm enabled.
 
 >:point_right: **Return after the alarm:**  
 > When an alarm is triggered, Shuttercontrol remembers the position the roller shutter would have without the alarm. When the alarm ends and no other alarm is active, the roller shutter returns to this position.  

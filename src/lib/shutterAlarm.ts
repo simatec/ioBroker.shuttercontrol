@@ -848,8 +848,38 @@ export async function checkPendingAlarm(adapter: ioBroker.Adapter, Shutter: Shut
 }
 
 /**
+ * @param shutter settings of the shutter
+ * @param a first height
+ * @param b second height
+ * @returns true if the shutter is more open at height a than at height b
+ */
+function isMoreOpen(shutter: ShutterSettings, a: number, b: number): boolean {
+    // shutters with inverted heights (down > up) are more open at lower values
+    const inverted = parseFloat(String(shutter.heightDown)) > parseFloat(String(shutter.heightUp));
+    return inverted ? a < b : a > b;
+}
+
+/**
+ * Height up to which the shutter may be opened automatically while the frost alarm is active (#282).
+ *
+ * @param adapter adapter instance
+ * @param shutter settings of the shutter
+ * @returns the frost height up, or null if up drives of this shutter are not limited at the moment
+ */
+async function getFrostUpLimit(adapter: ioBroker.Adapter, shutter: ShutterSettings): Promise<number | null> {
+    if (adapter.config.alarmFrostLevelUpEnable !== true || shutter.enableAlarmFrost != true) {
+        return null;
+    }
+    const round = adapter.config.shutterStateRound;
+    // rounded like the shutter state, otherwise the position would never match the limit
+    const limit = Math.round(parseFloat(String(adapter.config.alarmFrostLevelUp)) / round) * round;
+    return isNaN(limit) || await checkFrostAlarm(adapter, shutter) != true ? null : limit;
+}
+
+/**
  * Limits an automatic up drive while the frost alarm is active (#282), so an iced shutter is not wound into the
- * shutter box. Only for shutters with the frost alarm enabled and only when "Alarm frost height up" is set.
+ * shutter box. Only for shutters with the frost alarm enabled and only when the frost height up is switched on.
+ * The limited height is stored in the shutter, so that it counts as "open" afterwards (see isUpHeight).
  *
  * @param adapter adapter instance
  * @param shutter settings of the shutter
@@ -858,31 +888,77 @@ export async function checkPendingAlarm(adapter: ioBroker.Adapter, Shutter: Shut
  *     shutter is already more open than the frost height up
  */
 export async function frostLimitedUpHeight(adapter: ioBroker.Adapter, shutter: ShutterSettings, height: number): Promise<number> {
-    const levelUp = adapter.config.alarmFrostLevelUp;
-    if (shutter.enableAlarmFrost != true || levelUp === undefined || levelUp === null || String(levelUp).trim() === '') {
+    const limit = await getFrostUpLimit(adapter, shutter);
+    if (limit === null || !isMoreOpen(shutter, height, limit)) {
         return height;
     }
-    const limit = parseFloat(String(levelUp));
-    if (isNaN(limit) || await checkFrostAlarm(adapter, shutter) != true) {
-        return height;
-    }
-    // shutters with inverted heights (down > up) are more open at lower values
-    const inverted = parseFloat(String(shutter.heightDown)) > parseFloat(String(shutter.heightUp));
-    const moreOpen = (a: number, b: number): boolean => (inverted ? a < b : a > b);
-    let limited = moreOpen(height, limit) ? limit : height;
+    let limited = limit;
 
     // a shutter that is already more open than the limit (e.g. opened by hand) is neither closed a bit nor opened further
     const _shutterState = await adapter.getForeignStateAsync(shutter.name).catch((e) => adapter.log.warn(e));
     if (_shutterState?.val !== null && _shutterState?.val !== undefined) {
         const current = Math.round(parseFloat(String(_shutterState.val)) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound;
-        if (!isNaN(current) && limited !== height && moreOpen(current, limit)) {
+        if (!isNaN(current) && isMoreOpen(shutter, current, limit)) {
             limited = current;
         }
     }
     if (limited !== height) {
+        shutter.frostUpHeight = limited;
         adapter.log.info(`Frost alarm: ${shutter.shutterName} only goes up to ${limited}% instead of ${height}%`);
     }
     return limited;
+}
+
+/**
+ * Checks if a further up drive has to be skipped, because the frost alarm is active and the shutter already is at the
+ * frost height up (or more open). A shutter below this height may still be opened, e.g. for the lockout protection.
+ *
+ * @param adapter adapter instance
+ * @param shutter settings of the shutter
+ * @param current current position of the shutter
+ * @param target height the shutter should be driven to
+ * @returns true if the shutter must not be opened further
+ */
+export async function isFrostUpLimitReached(adapter: ioBroker.Adapter, shutter: ShutterSettings, current: number, target: number): Promise<boolean> {
+    if (!isMoreOpen(shutter, target, current)) {
+        return false;
+    }
+    const limit = await getFrostUpLimit(adapter, shutter);
+    return limit !== null && !isMoreOpen(shutter, limit, current);
+}
+
+/**
+ * Checks if a shutter counts as open at the given height: at heightUp, or at the height of the last automatic up drive
+ * that was limited by the frost alarm (#282) - also after the frost alarm has ended.
+ *
+ * @param shutter settings of the shutter
+ * @param height height to check
+ * @returns true if the shutter is open at this height
+ */
+export function isUpHeight(shutter: ShutterSettings, height: ShutterSettings['currentHeight']): boolean {
+    if (height == shutter.heightUp) {
+        return true;
+    }
+    // action "frost": closed to the frost height, which may be the same as the frost height up
+    return typeof shutter.frostUpHeight === 'number' && shutter.currentAction != 'frost' &&
+        parseFloat(String(height)) === shutter.frostUpHeight;
+}
+
+/**
+ * Takes over a position the shutter was driven to by hand, if it is one of the configured heights (blockManuMode).
+ * It is also the position to return to after an alarm, otherwise the end of the alarm would undo the manual drive.
+ *
+ * @param shutter settings of the shutter
+ * @param height position of the shutter
+ * @param action action that belongs to this height
+ */
+export function takeOverManualHeight(shutter: ShutterSettings, height: number, action: 'up' | 'down' | 'sunProtect'): void {
+    shutter.currentAction = action;
+    shutter.triggerAction = action;
+    shutter.currentHeight = height;
+    shutter.triggerHeight = height;
+    shutter.alarmTriggerAction = action;
+    shutter.alarmTriggerLevel = height;
 }
 
 // checks if frost alarm is currently true
