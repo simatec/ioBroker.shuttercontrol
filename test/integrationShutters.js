@@ -817,17 +817,8 @@ tests.integration(path.join(__dirname, '..'), {
                     const before = await val(`${NS}.control.${c}`);
                     await setState(`${NS}.control.${c}`, !before, false);
                 }
-                await wait(3000);
-                const notAcked = [];
                 for (const c of ['autoLiving', 'autoSleep', 'autoChildren', 'Holiday', 'schoolfree']) {
-                    const st = await getState(`${NS}.control.${c}`);
-                    if (!st.ack) {
-                        notAcked.push(c);
-                    }
-                }
-                if (notAcked.length) {
-                    findings.push(`control.* written with ack=false are not acknowledged by the adapter: ${notAcked.join(', ')}`);
-                    console.log(`    NOTE: not acknowledged: ${notAcked.join(', ')}`);
+                    assert.ok(await waitFor(async () => (await getState(`${NS}.control.${c}`)).ack), `control.${c} not acknowledged`);
                 }
                 // Holiday=true written directly -> weekend times
                 if ((await val(`${NS}.control.Holiday`)) === true) {
@@ -842,6 +833,23 @@ tests.integration(path.join(__dirname, '..'), {
                 await setState(DEV.autoSleep, false, true);
                 await setState(DEV.autoChildren, false, true);
                 await wait(2000);
+                assert.deepStrictEqual(errorLogs(), []);
+            });
+
+            it('commands with ack=false on the shutter switches and buttons are acknowledged, values are kept (#984)', async function () {
+                this.timeout(60000);
+                for (const f of ['autoUp', 'autoDown', 'autoSun']) {
+                    const id = `${NS}.shutters.${f}.${SH.living.dev}`;
+                    const before = await val(id);
+                    for (const v of [!before, before]) {
+                        await setState(id, v, false);
+                        assert.ok(await waitFor(async () => (await getState(id)).ack), `${id} = ${v} not acknowledged`);
+                        assert.strictEqual(await val(id), v);
+                    }
+                }
+                await press('openAll');
+                assert.ok(await waitFor(async () => (await getState(`${NS}.control.openAll`)).ack), 'button not acknowledged');
+                await settle();
                 assert.deepStrictEqual(errorLogs(), []);
             });
 
@@ -1176,10 +1184,20 @@ tests.integration(path.join(__dirname, '..'), {
                 assert.strictEqual(Number(states[SH.living.dev].currentHeight), 0);
                 assert.deepStrictEqual(errorLogs(), []);
 
+                // commands written while the adapter is stopped: acknowledged after the start, the button does not drive (#984)
+                const pendingSwitch = `${NS}.shutters.autoUp.${SH.living.dev}`;
+                await setState(pendingSwitch, false, false);
+                await press('openLiving');
                 await restartAdapter();
                 await wait(5000); // the states are written once on start (before: 2 s per shutter)
                 const restored = JSON.parse(await val(`${NS}.shutters.currentStates`));
                 assert.strictEqual(restored[SH.living.dev].currentAction, 'down');
+                for (const id of [pendingSwitch, `${NS}.control.openLiving`]) {
+                    assert.ok(await waitFor(async () => (await getState(id)).ack, 20000), `${id} not acknowledged after the start`);
+                }
+                assert.strictEqual(await val(pendingSwitch), false);
+                await setState(pendingSwitch, true, true);
+                await expectLevels({ living: 0 }, 2000);
                 await expectAutoStates({ living: 'down' });
                 assert.deepStrictEqual(errorLogs(), []);
             });
