@@ -45,6 +45,7 @@ When the adapter crashes or an other Code error happens, this error message that
 ## Changelog
 <!-- ### __WORK IN PROGRESS__ -->
 ### __WORK IN PROGRESS__
+* (simatec) Commands written with ack=false to the switches (`shutters.autoUp`, `autoDown`, `autoSun` and `control.*`) and to the buttons below `control` are now acknowledged with ack=true, also those written while the adapter was stopped (such a button press does not start a drive) (#984)
 * (simatec) The brightness values for closing and opening with the brightness sensor can be set per shutter in the shutter settings; on the update the global values are taken over into all existing shutters, so they drive as before. A button in the brightness sensor settings applies the global values to all shutters (#832)
 
 ### 3.0.2 (2026-12-03)

@@ -24,6 +24,7 @@ import { shutterDownComplete } from './lib/shutterDownComplete'; // shutterDownC
 import { shutterBrightnessSensor, brightnessState, isBrightnessDownForAll, addBrightnessValues, countMissingBrightnessValues } from './lib/shutterBrightnessSensor'; // shutterBrightnessSensor / brightnessState
 import { clearWindowLevelTimers } from './lib/windowLevel'; // windowLevel timers
 import { shutterAlarm, isAlarmStateChanged } from './lib/shutterAlarm'; // ShutterAlarm / real value change
+import { acknowledgeCommand, acknowledgePendingCommands, isOwnAcknowledge, setControlFromTrigger, CONTROL_BUTTONS, SHUTTER_SWITCH_CHANNELS } from './lib/acknowledge'; // acknowledge commands (ack=false)
 import { IsSummerTime, toBool } from './lib/isSummerTime'; // christmas period
 
 import type { ShutterRuntimeState, ShutterSettings } from './lib/types';
@@ -190,6 +191,10 @@ class Shuttercontrol extends Adapter {
         this.runTask(this.GetSystemData(), 'GetSystemData');
 
         this.subscribeStates('control.*');
+        // only to acknowledge the commands, the values are read when they are needed
+        for (const channel of SHUTTER_SWITCH_CHANNELS) {
+            this.subscribeStates(`shutters.${channel}.*`);
+        }
         this.subscribeStates('info.Elevation');
         this.subscribeStates('info.Azimut');
 
@@ -328,25 +333,26 @@ class Shuttercontrol extends Adapter {
 
     private async onStateChange(id: string, state: ioBroker.State | null | undefined): Promise<void> {
         if (state) {
+            // own acknowledgement of a command: a button must not drive again, a switch needs no new calculation
+            const ownAcknowledge = isOwnAcknowledge(this, state);
+
             if (this.config.HolidayDP !== '') {
                 if (id === this.config.HolidayDP) {
                     this.log.debug(`HolidayDP changed to: ${state.val}`);
-                    await this.setStateAsync('control.Holiday', { val: state.val, ack: true })
-                        .catch((e) => this.log.warn(e));
+                    await setControlFromTrigger(this, 'Holiday', state.val);
                 }
             }
             if (this.config.schoolfreeDP !== '') {
                 if (id.includes(this.config.schoolfreeDP)) {
                     this.log.debug(`schoolfreeDP changed to: ${state.val}`);
-                    await this.setStateAsync('control.schoolfree', { val: state.val, ack: true })
-                        .catch((e) => this.log.warn(e));
+                    await setControlFromTrigger(this, 'schoolfree', state.val);
                 }
             }
-            if (id === `${this.namespace}.control.Holiday`) {
+            if (id === `${this.namespace}.control.Holiday` && !(ownAcknowledge && state.val === this.HolidayStr)) {
                 this.HolidayStr = state.val;
                 this.shutterDriveCalc();
             }
-            if (id === `${this.namespace}.control.schoolfree`) {
+            if (id === `${this.namespace}.control.schoolfree` && !(ownAcknowledge && state.val === this.SchoolfreeStr)) {
                 this.SchoolfreeStr = state.val;
                 this.shutterDriveCalc();
             }
@@ -357,15 +363,15 @@ class Shuttercontrol extends Adapter {
                 await this.setStateAsync('control.Xmas', { val: xmas, ack: true })
                     .catch((e) => this.log.warn(e));
             }
-            if (id === `${this.namespace}.control.autoLiving`) {
+            if (id === `${this.namespace}.control.autoLiving` && !(ownAcknowledge && state.val === this.autoLivingStr)) {
                 this.autoLivingStr = state.val;
                 this.shutterDriveCalc();
             }
-            if (id === `${this.namespace}.control.autoSleep`) {
+            if (id === `${this.namespace}.control.autoSleep` && !(ownAcknowledge && state.val === this.autoSleepStr)) {
                 this.autoSleepStr = state.val;
                 this.shutterDriveCalc();
             }
-            if (id === `${this.namespace}.control.autoChildren`) {
+            if (id === `${this.namespace}.control.autoChildren` && !(ownAcknowledge && state.val === this.autoChildrenStr)) {
                 this.autoChildrenStr = state.val;
                 this.shutterDriveCalc();
             }
@@ -390,18 +396,15 @@ class Shuttercontrol extends Adapter {
                 }
             }
             if (id === this.config.triggerAutoLiving) {
-                await this.setStateAsync('control.autoLiving', { val: state.val, ack: true })
-                    .catch((e) => this.log.warn(e));
+                await setControlFromTrigger(this, 'autoLiving', state.val);
                 this.log.debug(`Auto Living is: ${state.val}`);
             }
             if (id === this.config.triggerAutoSleep) {
-                await this.setStateAsync('control.autoSleep', { val: state.val, ack: true })
-                    .catch((e) => this.log.warn(e));
+                await setControlFromTrigger(this, 'autoSleep', state.val);
                 this.log.debug(`Auto Sleep is: ${state.val}`);
             }
             if (id === this.config.triggerAutoChildren) {
-                await this.setStateAsync('control.autoChildren', { val: state.val, ack: true })
-                    .catch((e) => this.log.warn(e));
+                await setControlFromTrigger(this, 'autoChildren', state.val);
                 this.log.debug(`Auto Children is: ${state.val}`);
             }
             if (id === this.config.lightsensorUpDown) {
@@ -640,45 +643,12 @@ class Shuttercontrol extends Adapter {
             if (id === `${this.namespace}.info.Elevation`) {
                 this.runTask(elevationDown(this, this.elevation as number, this.azimuth as number, this.shutterSettings), 'elevationDown');
             }
-            if (id === `${this.namespace}.control.closeAll`) {
-                this.runTask(buttonAction(this, 'closeAll', this.shutterSettings), 'buttonAction');
+            const button = CONTROL_BUTTONS.find((name) => id === `${this.namespace}.control.${name}`);
+            if (button && !ownAcknowledge) {
+                this.runTask(buttonAction(this, button, this.shutterSettings), 'buttonAction');
             }
-            if (id === `${this.namespace}.control.openAll`) {
-                this.runTask(buttonAction(this, 'openAll', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.closeLiving`) {
-                this.runTask(buttonAction(this, 'closeLiving', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.openLiving`) {
-                this.runTask(buttonAction(this, 'openLiving', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.closeSleep`) {
-                this.runTask(buttonAction(this, 'closeSleep', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.openSleep`) {
-                this.runTask(buttonAction(this, 'openSleep', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.closeChildren`) {
-                this.runTask(buttonAction(this, 'closeChildren', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.openChildren`) {
-                this.runTask(buttonAction(this, 'openChildren', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.sunProtect`) {
-                this.runTask(buttonAction(this, 'sunProtect', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.sunProtectSleep`) {
-                this.runTask(buttonAction(this, 'sunProtectSleep', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.sunProtectChildren`) {
-                this.runTask(buttonAction(this, 'sunProtectChildren', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.sunProtectLiving`) {
-                this.runTask(buttonAction(this, 'sunProtectLiving', this.shutterSettings), 'buttonAction');
-            }
-            if (id === `${this.namespace}.control.autoAll`) {
-                this.runTask(buttonAction(this, 'autoAll', this.shutterSettings), 'buttonAction');
-            }
+
+            await acknowledgeCommand(this, id, state);
         }
     }
 
@@ -1001,6 +971,10 @@ class Shuttercontrol extends Adapter {
                 await this.setStateAsync('control.Xmas', { val: inPeriod, ack: true });
             } else {
                 this.log.debug(`christmas period ${inPeriod ? 'active' : 'not active'}, christmas mode: ${_controlXmas.val}`);
+                // switched while the adapter was not running
+                if (!_controlXmas.ack) {
+                    await this.setStateAsync('control.Xmas', { val: toBool(_controlXmas.val), ack: true });
+                }
             }
             // info.Xmas is the reference for the next check, so it is written last: if control.Xmas could
             // not be written, the change of the period is detected again at the next check
@@ -1118,6 +1092,10 @@ class Shuttercontrol extends Adapter {
         await this.delay(1000);
         this.shutterDriveCalc();
         this.runTask(this.createShutter(), 'createShutter');
+
+        // after the values were read above, so the acknowledgement does not start a calculation with missing values
+        const shutterNames = (this.shutterSettings ?? []).map((d) => (d.shutterName || d.name || '').replace(/[.;, ]/g, '_')).filter((name) => name !== '');
+        this.runTask(acknowledgePendingCommands(this, shutterNames), 'acknowledgePendingCommands');
     }
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
