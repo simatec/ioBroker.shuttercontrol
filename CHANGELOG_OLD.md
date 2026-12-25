@@ -1,4 +1,9 @@
 # Older changes
+## 2.1.1 (2026-08-21)
+* (simatec) small Bugfix
+* (simatec) Update dependabot
+* (simatec) Fix Azimut & Elevation
+
 ## 2.1.0 (2026-08-18)
 * (simatec) Code Cleaning
 * (Eistee82) Add the ventilation height to the down automatics with an open window
