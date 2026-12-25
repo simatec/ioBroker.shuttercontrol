@@ -52,6 +52,33 @@ function isCommandState(adapter: ioBroker.Adapter, id: string): boolean {
     return group === 'shutters' && SHUTTER_SWITCH_CHANNELS.includes(name) && !!shutter;
 }
 
+// number of the last value handled per state id, an acknowledgement is only written for the last one
+const lastHandled = new Map<string, number>();
+
+/**
+ * Registers a new value for a state. An acknowledgement of an older command that is still on its way is dropped.
+ *
+ * @param id full state id
+ * @returns number of this value
+ */
+function registerValue(id: string): number {
+    const count = (lastHandled.get(id) ?? 0) + 1;
+    lastHandled.set(id, count);
+    return count;
+}
+
+/**
+ * Writes the value of a trigger data point to a switch below `control`.
+ *
+ * @param adapter adapter instance
+ * @param name name of the switch
+ * @param val value of the trigger data point
+ */
+export async function setControlFromTrigger(adapter: ioBroker.Adapter, name: string, val: ioBroker.StateValue): Promise<void> {
+    registerValue(`${adapter.namespace}.control.${name}`);
+    await adapter.setStateAsync(`control.${name}`, { val, ack: true }).catch((e) => adapter.log.warn(e));
+}
+
 /**
  * Acknowledges a command (value with ack=false) on a button or switch of this instance.
  *
@@ -60,13 +87,21 @@ function isCommandState(adapter: ioBroker.Adapter, id: string): boolean {
  * @param state received state
  */
 export async function acknowledgeCommand(adapter: ioBroker.Adapter, id: string, state: ioBroker.State): Promise<void> {
-    if (state.ack || !isCommandState(adapter, id)) {
+    if (!isCommandState(adapter, id) || isOwnAcknowledge(adapter, state)) {
+        return;
+    }
+    const count = registerValue(id);
+    if (state.ack) {
         return;
     }
     try {
-        // do not overwrite a newer value of someone else, it is handled with its own event
         const current = await adapter.getForeignStateAsync(id);
-        if (current && current.ts > state.ts && !isOwnAcknowledge(adapter, current)) {
+        if (lastHandled.get(id) !== count) {
+            return;
+        }
+        // do not overwrite a newer value of someone else, it is handled with its own event
+        if (current && !isOwnAcknowledge(adapter, current) &&
+            (current.ts > state.ts || (current.ts === state.ts && (current.ack || current.val !== state.val)))) {
             return;
         }
         await adapter.setForeignStateAsync(id, { val: state.val, ack: true });

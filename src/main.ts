@@ -24,7 +24,7 @@ import { shutterDownComplete } from './lib/shutterDownComplete'; // shutterDownC
 import { shutterBrightnessSensor, brightnessState, isBrightnessDownForAll, addBrightnessValues, countMissingBrightnessValues } from './lib/shutterBrightnessSensor'; // shutterBrightnessSensor / brightnessState
 import { clearWindowLevelTimers } from './lib/windowLevel'; // windowLevel timers
 import { shutterAlarm, isAlarmStateChanged } from './lib/shutterAlarm'; // ShutterAlarm / real value change
-import { acknowledgeCommand, acknowledgePendingCommands, isOwnAcknowledge, CONTROL_BUTTONS, SHUTTER_SWITCH_CHANNELS } from './lib/acknowledge'; // acknowledge commands (ack=false)
+import { acknowledgeCommand, acknowledgePendingCommands, isOwnAcknowledge, setControlFromTrigger, CONTROL_BUTTONS, SHUTTER_SWITCH_CHANNELS } from './lib/acknowledge'; // acknowledge commands (ack=false)
 import { IsSummerTime, toBool } from './lib/isSummerTime'; // christmas period
 
 import type { ShutterRuntimeState, ShutterSettings } from './lib/types';
@@ -339,15 +339,13 @@ class Shuttercontrol extends Adapter {
             if (this.config.HolidayDP !== '') {
                 if (id === this.config.HolidayDP) {
                     this.log.debug(`HolidayDP changed to: ${state.val}`);
-                    await this.setStateAsync('control.Holiday', { val: state.val, ack: true })
-                        .catch((e) => this.log.warn(e));
+                    await setControlFromTrigger(this, 'Holiday', state.val);
                 }
             }
             if (this.config.schoolfreeDP !== '') {
                 if (id.includes(this.config.schoolfreeDP)) {
                     this.log.debug(`schoolfreeDP changed to: ${state.val}`);
-                    await this.setStateAsync('control.schoolfree', { val: state.val, ack: true })
-                        .catch((e) => this.log.warn(e));
+                    await setControlFromTrigger(this, 'schoolfree', state.val);
                 }
             }
             if (id === `${this.namespace}.control.Holiday` && !(ownAcknowledge && state.val === this.HolidayStr)) {
@@ -398,18 +396,15 @@ class Shuttercontrol extends Adapter {
                 }
             }
             if (id === this.config.triggerAutoLiving) {
-                await this.setStateAsync('control.autoLiving', { val: state.val, ack: true })
-                    .catch((e) => this.log.warn(e));
+                await setControlFromTrigger(this, 'autoLiving', state.val);
                 this.log.debug(`Auto Living is: ${state.val}`);
             }
             if (id === this.config.triggerAutoSleep) {
-                await this.setStateAsync('control.autoSleep', { val: state.val, ack: true })
-                    .catch((e) => this.log.warn(e));
+                await setControlFromTrigger(this, 'autoSleep', state.val);
                 this.log.debug(`Auto Sleep is: ${state.val}`);
             }
             if (id === this.config.triggerAutoChildren) {
-                await this.setStateAsync('control.autoChildren', { val: state.val, ack: true })
-                    .catch((e) => this.log.warn(e));
+                await setControlFromTrigger(this, 'autoChildren', state.val);
                 this.log.debug(`Auto Children is: ${state.val}`);
             }
             if (id === this.config.lightsensorUpDown) {
@@ -1099,7 +1094,7 @@ class Shuttercontrol extends Adapter {
         this.runTask(this.createShutter(), 'createShutter');
 
         // after the values were read above, so the acknowledgement does not start a calculation with missing values
-        const shutterNames = (this.shutterSettings ?? []).map((d) => (d.shutterName || d.name).replace(/[.;, ]/g, '_'));
+        const shutterNames = (this.shutterSettings ?? []).map((d) => (d.shutterName || d.name || '').replace(/[.;, ]/g, '_')).filter((name) => name !== '');
         this.runTask(acknowledgePendingCommands(this, shutterNames), 'acknowledgePendingCommands');
     }
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

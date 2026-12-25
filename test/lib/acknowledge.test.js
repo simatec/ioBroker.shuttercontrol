@@ -4,6 +4,8 @@ const { expect } = require('chai');
 const { EventEmitter } = require('node:events');
 const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
+const schedule = require('node-schedule');
+const buttonActionModule = require('../../build/lib/buttonAction.js');
 
 const NS = 'shuttercontrol.0';
 const OWN = `system.adapter.${NS}`;
@@ -12,7 +14,7 @@ const BUTTONS = JSON.parse(readFileSync(join(__dirname, '../../io-package.json')
     .instanceObjects.filter((o) => o.common.role === 'button')
     .map((o) => o._id.replace('control.', ''));
 
-/** Base class instead of the real adapter: a state store that emits the changes of the subscribed states */
+/** Base class instead of the real adapter: a state store that emits every written state */
 class FakeAdapter extends EventEmitter {
     constructor() {
         super();
@@ -69,6 +71,7 @@ class FakeAdapter extends EventEmitter {
         return {};
     }
     getForeignObject() { }
+    getForeignState() { }
     async getObjectAsync() {
         return { type: 'state', common: {} };
     }
@@ -153,15 +156,74 @@ describe('acknowledge commands (#984)', () => {
         });
     }
 
-    it('takes over the value of a trigger data point (written with ack=true by the adapter itself)', async () => {
-        adapter.config.HolidayDP = '0_userdata.0.holiday';
-        for (const val of [true, false]) {
-            adapter.write('0_userdata.0.holiday', val, true);
-            await adapter.settled();
-            expect(state('control.Holiday')).to.include({ val, ack: true });
-            expect(adapter.HolidayStr).to.equal(val);
+    it('subscribes the buttons and switches on start', async () => {
+        for (const name of ['migrateBrightnessValues', 'updateInstanceObjects', 'syncXmasState', 'saveCurrentStates', 'GetSystemData']) {
+            adapter[name] = async () => { };
         }
-        expect(adapter.calculations).to.equal(2);
+        try {
+            await adapter.onReady();
+        } finally {
+            Object.values(schedule.scheduledJobs).forEach((job) => job.cancel());
+        }
+        expect(adapter.subscribed).to.include.members(['control.*', 'shutters.autoUp.*', 'shutters.autoDown.*', 'shutters.autoSun.*']);
+    });
+
+    it('each button starts its own action', async () => {
+        const original = buttonActionModule.buttonAction;
+        const started = [];
+        buttonActionModule.buttonAction = async (_adapter, name) => started.push(name);
+        try {
+            for (const name of BUTTONS) {
+                adapter.write(`${NS}.control.${name}`, true, false);
+            }
+            await adapter.settled();
+        } finally {
+            buttonActionModule.buttonAction = original;
+        }
+        expect(started).to.deep.equal(BUTTONS);
+    });
+
+    for (const [dp, name, field] of [
+        ['HolidayDP', 'Holiday', 'HolidayStr'],
+        ['schoolfreeDP', 'schoolfree', 'SchoolfreeStr'],
+        ['triggerAutoLiving', 'autoLiving', 'autoLivingStr'],
+        ['triggerAutoSleep', 'autoSleep', 'autoSleepStr'],
+        ['triggerAutoChildren', 'autoChildren', 'autoChildrenStr'],
+    ]) {
+        it(`${dp}: takes over the value (written with ack=true by the adapter itself)`, async () => {
+            adapter.config[dp] = '0_userdata.0.trigger';
+            for (const val of [true, false]) {
+                adapter.write('0_userdata.0.trigger', val, true);
+                await adapter.settled();
+                expect(state(`control.${name}`)).to.include({ val, ack: true });
+                expect(adapter[field]).to.equal(val);
+            }
+            expect(adapter.calculations).to.equal(2);
+        });
+    }
+
+    for (const offset of [0, 1]) {
+        it(`keeps a value of someone else that is ${offset} ms newer and whose event is still pending`, async () => {
+            const id = `${NS}.shutters.autoUp.Kitchen`;
+            const newer = { val: false, ack: true, from: 'system.adapter.admin.0', ts: 5 + offset, lc: 5 };
+            adapter.states[id] = newer;
+            await adapter.onStateChange(id, { val: true, ack: false, from: 'x', ts: 5, lc: 5 });
+            await adapter.settled();
+            expect(adapter.states[id]).to.equal(newer);
+        });
+    }
+
+    it('control.Xmas: acknowledged once as boolean', async () => {
+        let writes = 0;
+        const write = adapter.write.bind(adapter);
+        adapter.write = (...args) => {
+            writes++;
+            write(...args);
+        };
+        adapter.write(`${NS}.control.Xmas`, 1, false);
+        await adapter.settled();
+        expect(state('control.Xmas')).to.include({ val: true, ack: true });
+        expect(writes).to.equal(2);
     });
 
     it('keeps the last value when a switch is changed twice in a row', async () => {
@@ -175,8 +237,51 @@ describe('acknowledge commands (#984)', () => {
         expect(state('shutters.autoUp.Kitchen')).to.include({ val: true, ack: true });
     });
 
+    it('a trigger data point right after a contrary command wins', async () => {
+        adapter.config.triggerAutoLiving = '0_userdata.0.living';
+        adapter.write(`${NS}.control.autoLiving`, true, false);
+        adapter.write('0_userdata.0.living', false, true);
+        await adapter.settled();
+        expect(state('control.autoLiving')).to.include({ val: false, ack: true });
+        expect(adapter.autoLivingStr).to.equal(false);
+    });
+
+    for (const sameTime of [false, true]) {
+        it(`does not overwrite a newer value with ack=true of someone else${sameTime ? ' in the same millisecond' : ''}`, async () => {
+            adapter.write(`${NS}.control.autoLiving`, true, false);
+            if (sameTime) {
+                adapter.clock--;
+            }
+            adapter.write(`${NS}.control.autoLiving`, false, true);
+            await adapter.settled();
+            expect(state('control.autoLiving')).to.include({ val: false, ack: true, from: 'system.adapter.admin.0' });
+            expect(adapter.autoLivingStr).to.equal(false);
+        });
+    }
+
+    it('a command overwritten by the acknowledgement of an older one is not lost', async () => {
+        const id = `${NS}.shutters.autoUp.Kitchen`;
+        const write = adapter.setForeignStateAsync.bind(adapter);
+        let first = true;
+        adapter.setForeignStateAsync = async (...args) => {
+            if (first) {
+                // the second command arrives between the check and the write of the first acknowledgement
+                first = false;
+                const second = { val: false, ack: false, from: 'x', ts: ++adapter.clock, lc: adapter.clock };
+                adapter.states[id] = second;
+                await write(...args);
+                adapter.running.push(adapter.onStateChange(id, second));
+                return;
+            }
+            await write(...args);
+        };
+        adapter.write(id, true, false);
+        await adapter.settled();
+        expect(state('shutters.autoUp.Kitchen')).to.include({ val: false, ack: true });
+    });
+
     it('does not acknowledge foreign states and states of other instances', async () => {
-        for (const id of ['0_userdata.0.control.openAll', 'shuttercontrol.01.control.openAll', `${NS}.shutters.autoState.Kitchen`, `${NS}.info.Azimut`]) {
+        for (const id of ['0_userdata.0.control.openAll', 'shuttercontrol.01.control.openAll', 'shuttercontrol.1.control.openAll', `${NS}.shutters.autoState.Kitchen`, `${NS}.info.Azimut`]) {
             adapter.write(id, 1, false);
             await adapter.settled();
             expect(adapter.states[id].ack, id).to.equal(false);
@@ -195,7 +300,7 @@ describe('acknowledge commands (#984)', () => {
     });
 
     it('start: acknowledges pending commands without a drive', async () => {
-        adapter.shutterSettings = [{ shutterName: 'Living room 1.5', name: 'a' }, { shutterName: '', name: 'hm.0.level' }];
+        adapter.shutterSettings = [{ shutterName: 'Living room 1.5', name: 'a' }, { shutterName: '', name: 'hm.0.level' }, { shutterName: '', name: '' }];
         const pending = [
             'control.Holiday', 'control.openAll',
             'shutters.autoUp.Living_room_1_5', 'shutters.autoDown.Living_room_1_5', 'shutters.autoSun.hm_0_level',
@@ -205,6 +310,11 @@ describe('acknowledge commands (#984)', () => {
         }
         const done = { val: false, ack: true, from: 'system.adapter.admin.0', ts: 1, lc: 1 };
         adapter.states[`${NS}.control.autoLiving`] = done;
+        const read = adapter.getStateAsync.bind(adapter);
+        adapter.getStateAsync = async (id) => {
+            expect(id.endsWith('.'), id).to.equal(false);
+            return read(id);
+        };
         await adapter.checkActualStates();
         await new Promise((resolve) => setTimeout(resolve, 20));
         await adapter.settled();
@@ -212,6 +322,7 @@ describe('acknowledge commands (#984)', () => {
             expect(state(id), id).to.include({ val: true, ack: true });
         }
         expect(state('control.autoLiving')).to.equal(done);
+        expect(adapter.warnings).to.deep.equal([]);
         expect(actions()).to.equal(0);
         expect(adapter.calculations).to.equal(1);
     });

@@ -1197,6 +1197,7 @@ tests.integration(path.join(__dirname, '..'), {
                 }
                 assert.strictEqual(await val(pendingSwitch), false);
                 await setState(pendingSwitch, true, true);
+                await wait(3000); // a wrong drive would start now
                 await expectLevels({ living: 0 }, 2000);
                 await expectAutoStates({ living: 'down' });
                 assert.deepStrictEqual(errorLogs(), []);
