@@ -86,7 +86,7 @@ const MAIN_SECTIONS: SectionDef[] = [
                 attr: 'lightValueUp',
                 label: 'Brightness value for up with lightsensor',
                 type: 'number',
-                min: 0,
+                // no minimum: the sensor may also be another data point, e.g. the elevation of the sun (#990)
                 max: 100000,
                 step: 1,
                 unit: 'lux',
@@ -99,7 +99,7 @@ const MAIN_SECTIONS: SectionDef[] = [
                 attr: 'lightValueDown',
                 label: 'Brightness value for down with lightsensor',
                 type: 'number',
-                min: 0,
+                // no minimum: the sensor may also be another data point, e.g. the elevation of the sun (#990)
                 max: 100000,
                 step: 1,
                 unit: 'lux',
