@@ -1,4 +1,4 @@
-import { checkFrostAlarm } from './shutterAlarm';
+import { checkFrostAlarm, isUpHeight } from './shutterAlarm';
 import { setShutterState, setShutterInfo } from './setShutter';
 import type { ShutterSettings } from './types';
 
@@ -198,9 +198,10 @@ export async function buttonAction(adapter: ioBroker.Adapter, buttonState: strin
 
                                 adapter.log.debug(`shutterUpButton ${shutterSettings[s].shutterName} old height: ${shutterSettings[s].oldHeight}% new height: ${shutterSettings[s].heightDownSun}%`);
 
-                            } else if (Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterSettings[s].heightUp) {
-                                shutterSettings[s].currentHeight = shutterSettings[s].heightUp;
-                                shutterSettings[s].triggerHeight = shutterSettings[s].heightUp;
+                            } else if (isUpHeight(shutterSettings[s], Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound)) {
+                                // open, but maybe only up to the frost height up (#282): keep the current height
+                                shutterSettings[s].currentHeight = Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound;
+                                shutterSettings[s].triggerHeight = shutterSettings[s].currentHeight;
                                 shutterSettings[s].alarmTriggerLevel = shutterSettings[s].currentHeight;
                                 shutterSettings[s].currentAction = 'up';
                                 shutterSettings[s].triggerAction = 'up';
@@ -208,7 +209,7 @@ export async function buttonAction(adapter: ioBroker.Adapter, buttonState: strin
 
                                 await setShutterInfo(adapter, shutterSettings, shutterSettings[s], nameDevice);
 
-                                adapter.log.debug(`shutterUpButton ${shutterSettings[s].shutterName} old height: ${shutterSettings[s].oldHeight}% new height: ${shutterSettings[s].heightUp}%`);
+                                adapter.log.debug(`shutterUpButton ${shutterSettings[s].shutterName} old height: ${shutterSettings[s].oldHeight}% new height: ${shutterSettings[s].currentHeight}%`);
 
                             } else if (Math.round((_shutterState.val as number) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound == shutterSettings[s].heightDown) {
                                 shutterSettings[s].currentHeight = shutterSettings[s].heightDown;

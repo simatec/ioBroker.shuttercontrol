@@ -1,3 +1,4 @@
+import { isFrostUpLimitReached } from './shutterAlarm';
 import { shutterState } from './shutterState';
 import { setShutterState, setShutterInfo } from './setShutter';
 import type { ShutterSettings } from './types';
@@ -45,9 +46,14 @@ export async function triggerChange(resTriggerChange: string, adapter: ioBroker.
                                 adapter.log.debug(`${shutterSettings[s].shutterName} - shutter trigger drive-up is: ${setTriggerHeight}%`);
                                 adapter.log.debug(`${shutterSettings[s].shutterName} - shutter trigger change is: ${shutterSettings[s].triggerChange}`);
 
+                                // an iced shutter that already is at the frost height up must not be opened further (#282)
+                                const frostUpLimitReached = _shutterState?.val !== null && _shutterState?.val !== undefined &&
+                                    await isFrostUpLimitReached(adapter, shutterSettings[s], Math.round(parseFloat(String(_shutterState.val)) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound, setTriggerHeight);
+
                                 if (_shutterState?.val !== null && _shutterState?.val !== undefined &&
                                     Math.round(parseFloat(String(_shutterState.val)) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != setTriggerHeight &&
                                     shutterSettings[s].triggerChange != 'off' &&
+                                    !frostUpLimitReached &&
                                     ((parseFloat(String(shutterSettings[s].triggerDriveTildet)) == setTriggerHeight &&
                                         Math.round(parseFloat(String(_shutterState.val)) / adapter.config.shutterStateRound) * adapter.config.shutterStateRound != setTriggerHeight &&
                                         shutterSettings[s].currentAction == 'triggered') ||

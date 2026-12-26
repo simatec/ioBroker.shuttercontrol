@@ -65,6 +65,16 @@ export async function setShutterInfo(
     currentShutterSettings: ShutterSettings,
     nameDevice: string,
 ): Promise<void> {
+    // closed for the night or opened to another height: the frost limited height of the last up drive is over
+    const action = currentShutterSettings.currentAction;
+    if (
+        ['down', 'middle', 'Xmas'].includes(action) ||
+        (action === 'up' &&
+            parseFloat(String(currentShutterSettings.currentHeight)) !== currentShutterSettings.frostUpHeight)
+    ) {
+        delete currentShutterSettings.frostUpHeight;
+    }
+
     try {
         await adapter.setStateAsync(`shutters.autoLevel.${nameDevice}`, {
             val: parseFloat(String(currentShutterSettings.currentHeight)),
