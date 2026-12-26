@@ -1,5 +1,7 @@
 'use strict';
 
+const fs = require('node:fs');
+const path = require('node:path');
 const { expect } = require('chai');
 const sinon = require('sinon');
 const { shutterBrightnessSensor, isInNightPosition, brightnessState, getBrightnessLimit, addBrightnessValues, countMissingBrightnessValues, isBrightnessDownForAll } = require('../../build/lib/shutterBrightnessSensor.js');
@@ -337,6 +339,33 @@ describe('brightness sensor: brightness values per shutter (#832)', () => {
 
         await shutterBrightnessSensor(adapter, 900, settings, {});
         expect(adapter.writes).to.deep.equal({ 'garden.level': [100], 'street.level': [100] });
+    });
+
+    it('closes and opens at negative values, e.g. with the elevation of the sun as sensor (#990)', async () => {
+        const adapter = multiAdapterMock('down', { 'a.level': 100, 'global.level': 100 });
+        adapter.config.lightsensorDown = -6;
+        adapter.config.lightsensorUp = -5;
+        const settings = [openShutter('a', { lightValueDown: '-6', lightValueUp: '-5' }), openShutter('global')];
+
+        await shutterBrightnessSensor(adapter, -5.9, settings, {});
+        expect(adapter.writes).to.deep.equal({});
+        await shutterBrightnessSensor(adapter, -6, settings, {});
+        expect(adapter.writes).to.deep.equal({ 'a.level': [0], 'global.level': [0] });
+
+        adapter.config.lightsensorDownTime = '23:59';
+        await shutterBrightnessSensor(adapter, -5.5, settings, brightnessState(adapter, -5.5, settings));
+        expect(adapter.writes).to.deep.equal({ 'a.level': [0], 'global.level': [0] });
+        await shutterBrightnessSensor(adapter, -4.9, settings, {});
+        expect(adapter.writes).to.deep.equal({ 'a.level': [0, 100], 'global.level': [0, 100] });
+    });
+
+    it('the shutter dialog does not recommend a minimum for the brightness values (#990)', () => {
+        const source = fs.readFileSync(path.join(__dirname, '../../src-admin/src/Components/ShutterEditDialog.tsx'), 'utf8');
+        for (const attr of ['lightValueUp', 'lightValueDown']) {
+            const field = source.match(new RegExp(`\\{\\s*attr: '${attr}',[^{}]*`));
+            expect(field, attr).to.not.equal(null);
+            expect(field[0], attr).to.not.match(/^\s*min:/m);
+        }
     });
 
     it('getBrightnessLimit falls back to the global value', () => {
