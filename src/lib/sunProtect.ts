@@ -186,6 +186,8 @@ export async function sunProtect(
 
                                                                 shutterSettings[s].currentAction = 'sunProtect';
                                                                 shutterSettings[s].lastAutoAction = 'down_Sunprotect';
+                                                                shutterSettings[s].alarmTriggerLevel = parseFloat(String(heightDownSun)); // position to return to after an alarm
+                                                                shutterSettings[s].alarmTriggerAction = 'sunProtect';
                                                                 shutterSettings[s].currentHeight = heightDownSun;
 
                                                                 await setShutterState(adapter, shutterSettings, shutterSettings[s], parseFloat(String(heightDownSun)), nameDevice, 'Sunprotect #410');
@@ -535,6 +537,8 @@ export async function sunProtect(
                                                                 shutterSettings[s].currentAction = 'sunProtect';
                                                                 shutterSettings[s].currentHeight = heightDownSun;
                                                                 shutterSettings[s].lastAutoAction = 'down_Sunprotect';
+                                                                shutterSettings[s].alarmTriggerLevel = parseFloat(String(heightDownSun)); // position to return to after an alarm
+                                                                shutterSettings[s].alarmTriggerAction = 'sunProtect';
 
                                                                 await setShutterState(adapter, shutterSettings, shutterSettings[s], parseFloat(String(heightDownSun)), nameDevice, 'Sunprotect #412');
 
@@ -877,6 +881,8 @@ export async function sunProtect(
                                                                 shutterSettings[s].currentAction = 'sunProtect';
                                                                 shutterSettings[s].currentHeight = heightDownSun;
                                                                 shutterSettings[s].lastAutoAction = 'down_Sunprotect';
+                                                                shutterSettings[s].alarmTriggerLevel = parseFloat(String(heightDownSun)); // position to return to after an alarm
+                                                                shutterSettings[s].alarmTriggerAction = 'sunProtect';
 
                                                                 await setShutterState(adapter, shutterSettings, shutterSettings[s], parseFloat(String(heightDownSun)), nameDevice, 'Sunprotect #414');
 
@@ -1170,6 +1176,8 @@ export async function sunProtect(
                                                             shutterSettings[s].currentAction = 'sunProtect';
                                                             shutterSettings[s].currentHeight = heightDownSun;
                                                             shutterSettings[s].lastAutoAction = 'down_Sunprotect';
+                                                            shutterSettings[s].alarmTriggerLevel = parseFloat(String(heightDownSun)); // position to return to after an alarm
+                                                            shutterSettings[s].alarmTriggerAction = 'sunProtect';
 
                                                             await setShutterState(adapter, shutterSettings, shutterSettings[s], parseFloat(String(heightDownSun)), nameDevice, 'Sunprotect #416');
 
@@ -1446,6 +1454,8 @@ export async function sunProtect(
                                                             shutterSettings[s].currentAction = 'sunProtect';
                                                             shutterSettings[s].currentHeight = heightDownSun;
                                                             shutterSettings[s].lastAutoAction = 'down_Sunprotect';
+                                                            shutterSettings[s].alarmTriggerLevel = parseFloat(String(heightDownSun)); // position to return to after an alarm
+                                                            shutterSettings[s].alarmTriggerAction = 'sunProtect';
 
                                                             await setShutterState(adapter, shutterSettings, shutterSettings[s], parseFloat(String(heightDownSun)), nameDevice, 'Sunprotect #418');
 
@@ -1734,6 +1744,8 @@ export async function sunProtect(
                                                             shutterSettings[s].currentAction = 'sunProtect';
                                                             shutterSettings[s].currentHeight = heightDownSun;
                                                             shutterSettings[s].lastAutoAction = 'down_Sunprotect';
+                                                            shutterSettings[s].alarmTriggerLevel = parseFloat(String(heightDownSun)); // position to return to after an alarm
+                                                            shutterSettings[s].alarmTriggerAction = 'sunProtect';
 
                                                             await setShutterState(adapter, shutterSettings, shutterSettings[s], parseFloat(String(heightDownSun)), nameDevice, 'Sunprotect #420');
 

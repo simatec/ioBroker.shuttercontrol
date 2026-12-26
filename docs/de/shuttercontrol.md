@@ -383,7 +383,9 @@ Optional kann mit **Automatisches Hochfahren bei Frost begrenzen** zusätzlich e
 
 Endet der Frostalarm, bleibt der Rollladen auf der begrenzten Höhe stehen und öffnet erst bei der nächsten regulären Hochfahrt ganz. Er gilt trotzdem als geöffnet: Sonnenschutz und Schließen am Abend funktionieren wie gewohnt.
 
-Die Höhe gilt für alle Rollläden gemeinsam. Sie passt daher nicht, wenn es in einer Installation sowohl normale (100 % = offen) als auch umgekehrte Rollläden (0 % = offen) mit aktiviertem Frostalarm gibt.
+Die Höhe gilt für alle Rollläden gemeinsam. Sie passt daher nicht, wenn es in einer Installation sowohl normale (100 % = offen) als auch umgekehrte Rollläden (0 % = offen) mit aktiviertem Frostalarm gibt. Ist das Runden der Rollladenhöhen aktiv, wird die Höhe in Richtung geschlossen gerundet (z. B. 95 % auf 90 % bei 10er-Schritten).
+
+> :point_right: Hält ein Aktor nicht genau auf der Höhe an (meldet er z. B. 89 % statt 90 %), gilt das als Handbedienung und der Rollladen schließt abends unter Umständen nicht automatisch. In diesem Fall das Runden der Rollladenhöhen auf 5er-Schritte stellen.
 
 >:point_right: **Rückkehr nach dem Alarm:**  
 > Beim Auslösen eines Alarms merkt sich Shuttercontrol die Position, auf der der Rollladen ohne Alarm stehen würde. Endet der Alarm und ist kein anderer Alarm aktiv, fährt der Rollladen auf diese Position zurück.  

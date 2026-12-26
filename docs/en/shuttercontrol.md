@@ -380,7 +380,9 @@ Optionally, an **Alarm frost height up** (e.g. 90 %) can be switched on with **L
 
 When the frost alarm ends, the shutter stays at the limited height and only opens completely with the next regular up drive. It still counts as open: sun protection and closing in the evening work as usual.
 
-The height applies to all shutters. It therefore does not fit if one installation has both normal (100 % = open) and inverted shutters (0 % = open) with the frost alarm enabled.
+The height applies to all shutters. It therefore does not fit if one installation has both normal (100 % = open) and inverted shutters (0 % = open) with the frost alarm enabled. With rounding of the shutter heights, the height is rounded towards closed (e.g. 95 % to 90 % in steps of 10).
+
+> :point_right: If an actuator does not stop exactly at the height (e.g. reports 89 % instead of 90 %), this counts as moved by hand and the shutter may not close automatically in the evening. In this case set the rounding of the shutter heights to steps of 5.
 
 >:point_right: **Return after the alarm:**  
 > When an alarm is triggered, Shuttercontrol remembers the position the roller shutter would have without the alarm. When the alarm ends and no other alarm is active, the roller shutter returns to this position.  

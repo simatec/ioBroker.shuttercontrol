@@ -849,14 +849,20 @@ export async function checkPendingAlarm(adapter: ioBroker.Adapter, Shutter: Shut
 
 /**
  * @param shutter settings of the shutter
+ * @returns true for inverted heights (down > up), these shutters are more open at lower values
+ */
+function isInverted(shutter: ShutterSettings): boolean {
+    return parseFloat(String(shutter.heightDown)) > parseFloat(String(shutter.heightUp));
+}
+
+/**
+ * @param shutter settings of the shutter
  * @param a first height
  * @param b second height
  * @returns true if the shutter is more open at height a than at height b
  */
 function isMoreOpen(shutter: ShutterSettings, a: number, b: number): boolean {
-    // shutters with inverted heights (down > up) are more open at lower values
-    const inverted = parseFloat(String(shutter.heightDown)) > parseFloat(String(shutter.heightUp));
-    return inverted ? a < b : a > b;
+    return isInverted(shutter) ? a < b : a > b;
 }
 
 /**
@@ -871,8 +877,10 @@ async function getFrostUpLimit(adapter: ioBroker.Adapter, shutter: ShutterSettin
         return null;
     }
     const round = adapter.config.shutterStateRound;
-    // rounded like the shutter state, otherwise the position would never match the limit
-    const limit = Math.round(parseFloat(String(adapter.config.alarmFrostLevelUp)) / round) * round;
+    const steps = parseFloat(String(adapter.config.alarmFrostLevelUp)) / round;
+    // rounded like the shutter state, otherwise the position would never match the limit - but always towards closed,
+    // otherwise e.g. 95 % would become 100 % with rounding 10 and there would be no limit at all
+    const limit = (isInverted(shutter) ? Math.ceil(steps) : Math.floor(steps)) * round;
     return isNaN(limit) || await checkFrostAlarm(adapter, shutter) != true ? null : limit;
 }
 
@@ -945,20 +953,51 @@ export function isUpHeight(shutter: ShutterSettings, height: ShutterSettings['cu
 }
 
 /**
+ * Nightly reset: forgets the frost limited height, unless the shutter is still open at this height. A shutter without
+ * an automatic up drive may stay there for days and still has to count as open. Has to be called before the actions
+ * are reset, because the action tells whether the shutter was closed to the frost height.
+ *
+ * @param shutter settings of the shutter
+ * @param height current position of the shutter
+ */
+export function resetFrostUpHeight(shutter: ShutterSettings, height: number): void {
+    if (shutter.currentAction == 'frost' || height !== shutter.frostUpHeight) {
+        delete shutter.frostUpHeight;
+    }
+}
+
+/**
+ * Checks the setting for the frost height up at the start of the adapter: without a valid height nothing is limited.
+ *
+ * @param config configuration of the instance
+ * @returns true if the limit is switched on, but has no valid height
+ */
+export function isFrostUpLevelMissing(config: Pick<ioBroker.AdapterConfig, 'alarmFrostLevelUpEnable' | 'alarmFrostLevelUp'>): boolean {
+    return config.alarmFrostLevelUpEnable === true && isNaN(parseFloat(String(config.alarmFrostLevelUp)));
+}
+
+/**
  * Takes over a position the shutter was driven to by hand, if it is one of the configured heights (blockManuMode).
- * It is also the position to return to after an alarm, otherwise the end of the alarm would undo the manual drive.
+ * It is also the position to return to after a frost alarm, otherwise the end of the alarm would undo the manual drive.
+ * While another alarm is active, the saved position is kept: these alarms drive the shutter themselves, so the new
+ * position may just as well come from the alarm.
  *
  * @param shutter settings of the shutter
  * @param height position of the shutter
  * @param action action that belongs to this height
+ * @param pendingAlarm true while a wind, rain or fire alarm is active for the shutter
  */
-export function takeOverManualHeight(shutter: ShutterSettings, height: number, action: 'up' | 'down' | 'sunProtect'): void {
+export function takeOverManualHeight(shutter: ShutterSettings, height: number, action: 'up' | 'down' | 'sunProtect', pendingAlarm: boolean): void {
+    // the action still names the alarm if it has just ended, but the shutter was not driven back yet
+    const alarmDrive = pendingAlarm || ['wind1', 'wind2', 'rain', 'fire'].includes(shutter.currentAction);
     shutter.currentAction = action;
     shutter.triggerAction = action;
     shutter.currentHeight = height;
     shutter.triggerHeight = height;
-    shutter.alarmTriggerAction = action;
-    shutter.alarmTriggerLevel = height;
+    if (!alarmDrive) {
+        shutter.alarmTriggerAction = action;
+        shutter.alarmTriggerLevel = height;
+    }
 }
 
 // checks if frost alarm is currently true

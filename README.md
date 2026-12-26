@@ -47,6 +47,8 @@ When the adapter crashes or an other Code error happens, this error message that
 ### __WORK IN PROGRESS__
 * (Schimi1983) New option "Limit automatic opening during frost": while the frost alarm is active, automatic up drives only go up to the set height, so an iced shutter is not wound into the box (#282)
 * (Schimi1983) Golden hour: a shutter opened in the morning no longer closes when the frost alarm ends afterwards (#282)
+* (Schimi1983) Sun protection: start and end now also set the position a shutter returns to after an alarm, so the end of a frost alarm no longer moves it to an outdated height (#282)
+* (Schimi1983) "Blocking the manu mode for known shutter heights": a shutter moved by hand to a known height stays there when a frost alarm ends (#282)
 
 ### 3.0.3 (2026-12-25)
 * (simatec) Commands written with ack=false to the switches (`shutters.autoUp`, `autoDown`, `autoSun` and `control.*`) and to the buttons below `control` are now acknowledged with ack=true, also those written while the adapter was stopped (such a button press does not start a drive)

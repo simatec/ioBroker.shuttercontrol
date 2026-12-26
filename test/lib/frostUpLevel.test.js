@@ -9,7 +9,8 @@ const { shutterUpChildren } = require('../../build/lib/shutterUpChildren.js');
 const { shutterSunriseSunset } = require('../../build/lib/shutterSunriseSunset.js');
 const { shutterGoldenHour } = require('../../build/lib/shutterGoldenHour.js');
 const { shutterBrightnessSensor } = require('../../build/lib/shutterBrightnessSensor.js');
-const { shutterAlarm, isUpHeight, takeOverManualHeight } = require('../../build/lib/shutterAlarm.js');
+const { buttonAction } = require('../../build/lib/buttonAction.js');
+const { shutterAlarm, isUpHeight, takeOverManualHeight, resetFrostUpHeight, isFrostUpLevelMissing } = require('../../build/lib/shutterAlarm.js');
 const { sunProtect } = require('../../build/lib/sunProtect.js');
 const { triggerChange } = require('../../build/lib/triggerChange.js');
 
@@ -273,6 +274,22 @@ describe('frost alarm height up (#282)', () => {
             expect(adapter.writes).to.deep.equal([10]);
         });
 
+        it('is rounded towards closed', async () => {
+            const adapter = adapterMock({}, { shutterStateRound: 10, alarmFrostLevelUp: 95 });
+            await upLiving(adapter, shutters());
+            expect(adapter.writes).to.deep.equal([90]);
+
+            const inverted = adapterMock({ position: 20 }, { shutterStateRound: 10, alarmFrostLevel: 20, alarmFrostLevelUp: 5 });
+            await upLiving(inverted, shutters({ heightUp: '0', heightDown: '100', currentHeight: 20 }));
+            expect(inverted.writes).to.deep.equal([10]);
+        });
+
+        it('reports a missing height', () => {
+            expect(isFrostUpLevelMissing({ alarmFrostLevelUpEnable: true, alarmFrostLevelUp: null })).to.equal(true);
+            expect(isFrostUpLevelMissing({ alarmFrostLevelUpEnable: true, alarmFrostLevelUp: 90 })).to.equal(false);
+            expect(isFrostUpLevelMissing({ alarmFrostLevelUpEnable: false, alarmFrostLevelUp: null })).to.equal(false);
+        });
+
         it('opens completely with the next up drive without frost', async () => {
             const adapter = adapterMock();
             const settings = shutters();
@@ -389,6 +406,33 @@ describe('frost alarm height up (#282)', () => {
             expect(adapter.writes).to.deep.equal([90, 30, 100]);
         });
 
+        for (const [type, overrides] of Object.entries(types)) {
+            it(`stays in sun protection when a frost alarm starts and ends: ${type}`, async () => {
+                const adapter = adapterMock({ position: 100, frost: false, light: 500 }, { alarmFrostLevelUpEnable: false });
+                const settings = shutters(Object.assign({
+                    type,
+                    direction: 180,
+                    directionRange: 50,
+                    elevation: 8,
+                    tempSensor: TEMP_ID,
+                    tempInside: 20,
+                    hysteresisInside: 5,
+                    currentAction: 'up',
+                    currentHeight: 100,
+                    alarmTriggerLevel: 100,
+                    alarmTriggerAction: 'up',
+                }, overrides));
+
+                await sunProtect(adapter, 30, 180, settings);
+                adapter.states.frost = true;
+                await shutterAlarm(adapter, 'alarmFrost', settings);
+                await endFrost(adapter, settings);
+
+                expect(adapter.writes).to.deep.equal([30]);
+                expect(settings[0].currentAction).to.equal('sunProtect');
+            });
+        }
+
         it('is limited when it ends at a low sun elevation', async () => {
             const adapter = adapterMock({ position: 30 });
 
@@ -458,10 +502,71 @@ describe('frost alarm height up (#282)', () => {
 
         await upLiving(adapter, settings);
         adapter.states.position = 100;
-        takeOverManualHeight(settings[0], 100, 'up');
+        takeOverManualHeight(settings[0], 100, 'up', false);
         await endFrost(adapter, settings);
 
         expect(adapter.writes).to.deep.equal([90]);
         expect(settings[0].currentHeight).to.equal(100);
+    });
+
+    it('keeps the position to return to while another alarm drives the shutter (blockManuMode)', () => {
+        for (const [currentAction, pendingAlarm] of [['rain', true], ['up', true], ['wind1', false]]) {
+            const [shutter] = shutters({ currentAction, currentHeight: 100, alarmTriggerLevel: 0, alarmTriggerAction: 'down' });
+
+            takeOverManualHeight(shutter, 100, 'up', pendingAlarm);
+
+            expect(shutter.currentAction).to.equal('up');
+            expect(shutter.alarmTriggerLevel, currentAction).to.equal(0);
+            expect(shutter.alarmTriggerAction, currentAction).to.equal('down');
+        }
+    });
+
+    describe('button autoAll', () => {
+        it('keeps the limited height, also after the frost alarm has ended', async () => {
+            const adapter = adapterMock();
+            const settings = shutters();
+
+            await upLiving(adapter, settings);
+            await buttonAction(adapter, 'autoAll', settings);
+            expect(settings[0].currentHeight).to.equal(90);
+            expect(settings[0].currentAction).to.equal('up');
+
+            await endFrost(adapter, settings);
+            await buttonAction(adapter, 'autoAll', settings);
+            expect(adapter.writes).to.deep.equal([90]);
+        });
+
+        it('opens a shutter at any other height as before', async () => {
+            const adapter = adapterMock({ position: 60 });
+
+            await buttonAction(adapter, 'autoAll', shutters({ currentAction: 'Manu_Mode', currentHeight: 60 }));
+
+            expect(adapter.writes).to.deep.equal([100]);
+        });
+    });
+
+    describe('nightly reset', () => {
+        it('still counts as open the next day if the shutter stays at the limited height', async () => {
+            const adapter = adapterMock({ light: 500 });
+            const settings = shutters();
+
+            await upLiving(adapter, settings);
+            resetFrostUpHeight(settings[0], 90);
+            settings[0].currentAction = 'none';
+            await sunProtect(adapter, 30, 180, settings);
+
+            expect(adapter.writes).to.deep.equal([90, 30]);
+        });
+
+        it('forgets the height if the shutter was moved or closed to the frost height', () => {
+            const [moved] = shutters({ currentAction: 'up', frostUpHeight: 90 });
+            resetFrostUpHeight(moved, 0);
+            expect(moved).to.not.have.property('frostUpHeight');
+
+            // frost height for closing is the same as the frost height up
+            const [closed] = shutters({ currentAction: 'frost', frostUpHeight: 90 });
+            resetFrostUpHeight(closed, 90);
+            expect(closed).to.not.have.property('frostUpHeight');
+        });
     });
 });
