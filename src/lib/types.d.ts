@@ -90,6 +90,8 @@ export interface ShutterSettings {
     alarmTriggerAction: string;
     alarmTriggerLevel: ShutterStateValue;
     lastAutoAction: string;
+    /** height of the last automatic up drive that was limited by the frost alarm */
+    frostUpHeight?: number;
 }
 
 /** The persisted runtime fields of one shutter in `shutters.info.*` / saveCurrentStates */
@@ -105,6 +107,7 @@ export type ShutterRuntimeState = Pick<
     | 'alarmTriggerAction'
     | 'alarmTriggerLevel'
     | 'lastAutoAction'
+    | 'frostUpHeight'
 >;
 
 /** Adapter settings, the `native` section of io-package.json */
@@ -195,6 +198,8 @@ export interface ShuttercontrolAdapterOptions {
     alarmWind2Level: number;
     alarmRainLevel: number;
     alarmFrostLevel: number;
+    alarmFrostLevelUpEnable: boolean;
+    alarmFrostLevelUp: number;
     alarmFireLevel: number;
     alarmWind1: string;
     alarmWind2: string;
